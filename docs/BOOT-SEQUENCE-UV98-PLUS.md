@@ -12,6 +12,15 @@ are qualified. The bootloader and calibration storage must remain untouched.
 It masks configurable interrupts with `cpsid i` and returns without using
 RAM, stack, peripherals, clocks, GPIOs, or RF. The post-RAM entry keeps PRIMASK set.
 
+### Read-only CPU-context check
+
+`firmware/src/startup_context.rs` reads IPSR, CONTROL, and PRIMASK.
+It accepts only privileged Thread mode using MSP with configurable interrupts
+masked. It does not alter processor state and rejects handler mode, unprivileged
+execution, PSP use, or an unmasked interrupt state. This is only a CPU-context
+guard: it does not prove that NVIC pending bits, DMA, watchdogs, peripherals,
+GPIO outputs, or bootloader-owned resources are safe.
+
 ### Read-only MCU and clock observation
 
 `firmware/src/clock_observe.rs` performs a guarded, read-only observation
@@ -19,20 +28,20 @@ once Rust runtime memory initialization has completed:
 
 - Checks the related AT32F423 product IDs, series/revision mask, and 256 KiB flash size.
 - Reads CRM CTRL, PLLCFG, CFG, and MISC1 twice and rejects differing snapshots.
-- Classifies only the two already-documented nominal profiles: stock 48 MHz or
+- Classifies only the two documented nominal profiles: stock 48 MHz or
   experimental runtime 150 MHz. Any other state is reported as unknown.
-- Writes no registers. It does not configure clocks, GPIOs, LCD, RF, storage,
+- Writes no registers and does not configure clocks, GPIOs, LCD, RF, storage,
   watchdog, UART, SysTick, or NVIC; it does not enable interrupts.
 
-These IDs and register addresses are inherited from the related diagnostic
-implementation and still require confirmation against the exact UV-98 Plus MCU
-and board revision. A matching digital clock profile is not a physical clock
-measurement and does not prove PCB pin compatibility or RF safety.
+The MCU IDs/register addresses and clock profiles derive from related AT32F423
+research and still require confirmation against this exact radio. A matching
+register snapshot is not a physical clock measurement or proof of PCB identity.
 
 ## Not yet qualified
 
 - Exact MCU/PCB revision and bootloader entry contract.
 - Application flash boundary and recovery procedure on this physical unit.
+- NVIC pending state, DMA, watchdog, inherited peripheral and GPIO ownership.
 - Clock source accuracy, oscillator tolerance, voltage/flash timing, and any
   clock transition sequence.
 - LCD controller, wiring, reset/backlight polarity, and SPI timing.
