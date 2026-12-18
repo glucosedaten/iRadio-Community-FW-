@@ -34,7 +34,7 @@ identify DMA channel ownership, watchdog state, peripheral bus activity, GPIO
 levels, or external RF state. Those require exact AT32F423 register definitions
 and board-specific evidence before any read or write is added.
 
-### Read-only MCU and clock observation
+### Read-only peripheral clock and watchdog inventory\n\n`firmware/src/startup_peripherals.rs` snapshots CRM AHBEN1/AHBEN2/APB1EN and the\nrelated-profile independent/window watchdog registers. It distinguishes a\nwindow-watchdog clock gate from its enable bit and reports independent-watchdog\nstatus-busy and restricted-window conditions. The independent watchdog has no\nreliable running bit in this inventory, so readable configuration is not\nreported as proof that it is stopped or running. No command, reload, clock gate,\nor reset register is written.\n\nThese addresses and masks are sourced from the related RT880 diagnostic-startup\nregister map, not verified against this physical UV-98 Plus board. DMA channel\nregisters are deliberately not read yet: their exact controller/channel map and\nownership still need confirmation.\n\n### Read-only MCU and clock observation
 
 `firmware/src/clock_observe.rs` performs a guarded, read-only observation
 once Rust runtime memory initialization has completed:
