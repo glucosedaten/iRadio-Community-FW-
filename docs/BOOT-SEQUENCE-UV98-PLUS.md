@@ -31,8 +31,7 @@ are present and exposes active/pending core exceptions.
 
 This inventory is not proof of safe peripheral takeover. NVIC state does not
 identify DMA channel ownership, watchdog state, peripheral bus activity, GPIO
-levels, or external RF state. Those require exact AT32F423 register definitions
-and board-specific evidence before any read or write is added.
+levels, or external RF state. These remain separate qualification requirements.
 
 ### Read-only DMA channel inventory
 
@@ -59,10 +58,10 @@ reliable running bit in this inventory, so readable configuration is not
 reported as proof that it is stopped or running. No command, reload, clock gate,
 or reset register is written.
 
-These addresses and masks are sourced from the related RT880 diagnostic-startup
-register map, not verified against this physical UV-98 Plus board. DMA channel
-registers are deliberately not read yet: their exact controller/channel map and
-ownership still need confirmation.
+These watchdog addresses and masks are sourced from the related RT880
+diagnostic-startup register map, not verified against this physical UV-98 Plus
+board. The DMA observer uses the AT32F423 reference-manual register map; its
+compatibility with the physical radio still requires confirmation.
 
 ### Read-only MCU and clock observation
 
@@ -84,7 +83,7 @@ register snapshot is not a physical clock measurement or proof of PCB identity.
 
 - Exact MCU/PCB revision and bootloader entry contract.
 - Application flash boundary and recovery procedure on this physical unit.
-- DMA channel ownership, watchdog state, inherited peripheral and GPIO ownership.
+- Physical DMA channel activity/ownership, watchdog state, inherited peripheral and GPIO ownership.
 - Clock source accuracy, oscillator tolerance, voltage/flash timing, and any
   clock transition sequence.
 - LCD controller, wiring, reset/backlight polarity, and SPI timing.
