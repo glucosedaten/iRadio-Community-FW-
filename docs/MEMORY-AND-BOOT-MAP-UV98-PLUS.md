@@ -124,3 +124,67 @@ Ein als „Full Backup“ bezeichnetes Image ist erst dann ein vollständiges Ge
 ## 10. Arbeitsstatus
 
 Dieses Dokument ist eine Recherchekarte und Schutzvorgabe, keine Flash-Freigabe. Es wurden für diese Dokumentation keine Firmware geflasht, keine Speicherbereiche beschrieben oder gelöscht, keine Builds gestartet und keine GitHub Actions ausgelöst.
+
+
+## 11. Radtel-Original-Firmware und Update-Tool – zusätzlicher Reverse-Engineering-Befund
+
+Eine öffentlich zugängliche Drittanbieter-Reverse-Engineering-Sammlung für den RT-880 enthält sowohl ein RT-880-Firmware-Update-Tool als auch zwei Intel-HEX-Datensätze: einen allgemeinen RT-880-Datensatz und einen ausdrücklich als UV-98-Plus bezeichneten Datensatz. Das ist besonders wertvoll, weil wir damit nicht nur eine vermutete Linkergrenze, sondern die vom Update-Paket verwendete Firmware-Adressierung sehen.
+
+### 11.1 Vom Update-Paket verwendeter Anwendungsbereich
+
+Die analysierte Update-Implementierung:
+
+- legt einen Firmware-Puffer von 251.904 Byte an;
+- sendet ihn in 1.024-Byte-Blöcken;
+- sendet insgesamt 246 Blöcke;
+- verwendet beim HEX-Import den Offset `0x2800` als Beginn des Puffers;
+- sendet die PTT-beim-Einschalten-Prozedur als Update-Vorbereitung über die serielle Verbindung mit 115200 Baud.
+
+251.904 Byte entsprechen exakt `0x3D800`. Wenn der Bootloader den ersten übertragenen Pufferbyte – wie vom HEX-Import vorausgesetzt – auf Main-Flash-Adresse `0x08002800` abbildet, ergibt sich der zusammenhängende Update-Schreibbereich:
+
+- Start inklusive: `0x08002800`
+- Länge: `0x3D800` Byte
+- Ende exklusiv: `0x08040000`
+
+Das stimmt mit der bisherigen `firmware/memory.x`-Grenze überein. Damit ist diese Grenze nun durch einen konkreten RT-880/UV-98-Update-Paket-Quellcodepfad zusätzlich gestützt – aber noch nicht durch eine Messung am Besitzergerät oder durch einen Mitschnitt des Bootloaders bestätigt. Es ist daher eine **starke Referenz-Evidenz, keine Flash-Freigabe**.
+
+### 11.2 Tatsächliche Intel-HEX-Datenbereiche
+
+Die beiden in der Sammlung enthaltenen HEX-Dateien wurden hinsichtlich ihrer Datenrecords ausgewertet:
+
+| Datensatz | Erste Datenadresse | Letzte Datenadresse | Datenbytes in HEX-Records |
+|---|---:|---:|---:|
+| RT-880 allgemein | `0x08002800` | `0x0802B22B` | 166.444 |
+| UV-98 Plus | `0x08002800` | `0x080202FB` | 121.596 |
+
+Beide Datensätze verwenden Extended Linear Address Records für die Flash-Regionen ab `0x08000000`, `0x08010000` und `0x08020000`. Die HEX-Datenrecords sind deutlich kleiner als der vom Update-Tool übertragene 251.904-Byte-Puffer. Das Tool initialisiert den Puffer vor dem Einlesen mit Nullen und überträgt anschließend den gesamten Puffer. Deshalb darf man die letzte belegte HEX-Datenadresse **nicht** mit dem Ende des Update-Schreibbereichs verwechseln.
+
+### 11.3 Vektortabelle und Reset-Einstieg
+
+Der UV-98-HEX-Datensatz beginnt bei `0x08002800`. Die ersten Vektortabellenwörter enthalten laut Datensatz:
+
+- Initial Stack Pointer: `0x2000ADC8`
+- Reset Handler: `0x08012AC1` (Thumb-Bit gesetzt; Instruktionsadresse `0x08012AC0`)
+
+Das ist ein plausibler Cortex-M-Anwendungsvektor am Anfang des übertragenen Images. Der Reset-Vektor liegt innerhalb des oben beschriebenen Anwendungsbereichs.
+
+### 11.4 Was dieser Befund nicht beweist
+
+- Die öffentlich verfügbare Sammlung ist eine Drittanbieter-Rekonstruktion, nicht der offizielle Quellcode des Radtel-CPS oder des Bootloaders.
+- Der Update-Hostcode zeigt den Puffer und das Blockprotokoll; die endgültige Flash-Zieladresse wird vom Radio-Bootloader interpretiert.
+- Der Befund beschreibt den internen MCU-Firmware-Updatepfad. Er beschreibt **nicht** die externe SPI-NOR-Belegung, Codeplug-Speicherbänke oder den vollständigen Full-Backup-Umfang.
+- Er beweist nicht, dass jede Hardware-/Seriennummernrevision des UV-98 Plus denselben Bootloader und dieselbe Flash-Geometrie verwendet.
+- Wir werden die Adresse `0x08002800` erst nach Abgleich mit dem Full Backup und dem tatsächlich verwendeten Updatepaket als möglichen Anwendungsbereich behandeln. Vorher keine Schreibfreigabe.
+
+## 12. CPS-Software – derzeitiger Kenntnisstand
+
+Radtel veröffentlicht eine gemeinsame RT-880/RT-880G-CPS-Reihe und getrennte Firmwarepakete für frühe RT-880-Seriennummern sowie spätere RT-880-/RT-880G-Geräte. Die Versionshistorie nennt unter anderem Korrekturen zu Datenverlust beim Start. Das ist ein weiterer Hinweis, dass CPS-Codeplug-Daten und Firmware-Updatepakete getrennte Untersuchungsgegenstände sind.
+
+Die CPS-Programmdatei selbst wurde in dieser Analyse noch nicht disassembliert. Deshalb liegen noch keine belastbaren CPS-Lese-/Schreibadressen für Kanäle, Zonen, Einstellungen oder Speicherbänke vor. Als Nächstes wäre die Analyse der konkreten CPS-Version und ihrer Kommunikationsbefehle sinnvoll; wir dürfen die CPS-Codeplug-Adressierung nicht aus dem Firmware-Updater ableiten.
+
+## 13. Zusätzliche Quellen
+
+- Drittanbieter-Analyse und RT-880/UV-98-HEX-Datensätze: https://github.com/rampa069/RT880-misc
+- Update-Implementierung: https://github.com/rampa069/RT880-misc/blob/main/RT-880_V1.06_Upgrade_Tool_250417/update.py
+- UV-98-Plus HEX-Datensatz: https://github.com/rampa069/RT880-misc/blob/main/RT-880_V1.06_Upgrade_Tool_250417/firmware_data_uv.py
+- Radtel offizielle Software-/Firmware-Downloadseite (RT-880/RT-880G CPS und Firmwarepakete): https://www.radtels.com/pages/software-download
