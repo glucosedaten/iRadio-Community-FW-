@@ -79,6 +79,63 @@ The MCU IDs/register addresses and clock profiles derive from related AT32F423
 research and still require confirmation against this exact radio. A matching
 register snapshot is not a physical clock measurement or proof of PCB identity.
 
+## Non-negotiable flash, data and recovery preservation rules
+
+The owner has verified on this UV-98 Plus that switching between stock firmware
+and nicFW/Nick firmware leaves each firmware's previously stored frequencies,
+memory banks and settings available when switching back. Treat this as a
+required compatibility behaviour, not as permission to assume the underlying
+partition layout is already known.
+
+The current evidence points to more than one storage domain:
+
+- The AT32F423 has main internal Flash, a separate information block containing
+  boot memory and user-system data, and SRAM. The exact device and its boot
+  configuration still need confirmation on this radio.
+- The related RT880/UV-98 firmware research identifies a separate SPI NOR
+  storage chip. The existing `crates/nor-read` code is deliberately read-only
+  and its 4 MiB capacity is a related-board profile, not a confirmed chip
+  identification for this physical unit.
+- nicFW documentation describes firmware flashing separately from full
+  storage-chip backup/restore. This supports treating firmware image space and
+  radio data storage as separate concerns, but does not by itself prove every
+  firmware's exact write boundaries.
+
+Until the complete memory map and flashing protocol are verified, the following
+rules are mandatory:
+
+1. Never erase, program, format, migrate, or initialize external SPI NOR from
+   Stage0 or the new firmware. Read-only access only, and only after the chip,
+   capacity, address map and ownership are confirmed.
+2. Never overwrite the AT32 boot memory, user-system data, option/protection
+   configuration, calibration data, or any unknown/reserved region.
+3. Never change the existing linker/application boundary based only on the
+   related-board research profile. Confirm the actual loader image and write
+   ranges first.
+4. Preserve firmware-specific settings and codeplug data exactly as found.
+   No automatic defaults, conversion, cleanup, or migration may run during
+   firmware startup. Any future migration must be explicit, backed up, and
+   reversible.
+5. Before the first flash of custom firmware, obtain and verify a complete
+   backup of the external storage chip and preserve a known-good stock/nicFW
+   recovery route. A backup is not considered verified until its size and
+   integrity can be checked and restoration is understood.
+
+### Recovery / bootloader must remain available
+
+The existing hardware bootloader/recovery entry is a permanent requirement.
+nicFW's published UV-98/RT-880 instructions describe entering flash mode by
+powering on while holding PTT; the owner also confirms a physical button-held
+startup recovery mode on this unit. The exact button, boot-mode signal and
+loader write boundaries must be confirmed on the physical UV-98 Plus before
+flashing custom code.
+
+No custom firmware change may replace, patch, disable, relocate, or erase the
+bootloader; alter boot-selection pins or user-system-data boot settings; or
+make the recovery entry dependent on the custom application. The radio must
+remain recoverable with the existing hardware procedure even if the custom
+application is corrupt or absent. If that cannot be guaranteed, do not flash.
+
 ## Not yet qualified
 
 - Exact MCU/PCB revision and bootloader entry contract.
