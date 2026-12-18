@@ -13,7 +13,7 @@ use cortex_m_rt::entry;
 
 mod clock_observe;
 mod startup_context;
-mod startup_nvic;
+mod startup_nvic;\nmod startup_peripherals;
 
 // cortex-m-rt calls __pre_init from Reset before .data/.bss initialization.
 // Keep this hook assembly-only: no Rust, stack, RAM, constants or MMIO.
@@ -24,7 +24,7 @@ fn main() -> ! {
     // Read-only checks after runtime memory initialization. Results are not
     // acted upon until a qualified output and recovery path exist.
     let _context = startup_context::observe();
-    let _nvic = unsafe { startup_nvic::observe() };
+    let _nvic = unsafe { startup_nvic::observe() };\n    let _peripherals = unsafe { startup_peripherals::observe() };
     let _clock = unsafe { clock_observe::read_profile() };
     // PRIMASK remains set. No peripheral or interrupt ownership is assumed.
     idle()
