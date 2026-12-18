@@ -1,6 +1,6 @@
 # UV-98 Plus – abgeleitete Boot-Sequenz
 
-Status: Quellcodeabgleich auf `development`. Dieses Dokument ist ein Implementierungsplan, keine Hardwarefreigabe. Kein Build und kein Flashvorgang.
+Status: Implementierungsschritt 1 auf `development`. Kein Build, keine Actions, kein Hardwaretest und kein Flashvorgang.
 
 ## Ziel der ersten Stufe
 
@@ -18,7 +18,7 @@ Tastatur, Frequenzeingabe und VFO A folgen als nächste Ausbaustufe. BK4819, Sen
 
 ### Rust-Stage0
 
-`firmware/src/main.rs` (aktuelle Blob-SHA beim letzten Audit: `5573ec48aca9a86a69dd9f2b4bd261bb881b28b5`) ist derzeit nur ein Build-/Startup-Gerüst: Interrupts sperren und in `WFI` warten. Es konfiguriert weder Board-Takt noch GPIO, LCD oder Funk.
+`firmware/src/main.rs` bindet jetzt `firmware/src/pre_init.s` über `global_asm!` ein. Der eigene `__pre_init`-Hook führt vor `.data`/`.bss` ausschließlich `cpsid i` aus und kehrt ohne Stack- oder RAM-Zugriff zurück. Nach dem Runtime-Start bleibt PRIMASK gesetzt; `main()` wartet weiterhin in `WFI`. Es werden noch keine Takte, GPIOs, LCD- oder Funkbausteine initialisiert.
 
 ### Rust-Diagnoseprogramm
 
@@ -89,6 +89,13 @@ Der eingesehene C++-Startpfad folgt auf hoher Ebene ebenfalls dem üblichen Must
 - Keine Radio-/RF-Initialisierung in dieser Stufe.
 - Tastatur, Frequenzeingabe und VFO A erst danach als separaten Schritt ergänzen.
 
+## Bereits umgesetzter erster Code-Schritt
+
+- `firmware/src/pre_init.s`: stackloser Assembly-Hook `__pre_init`; maskiert konfigurierbare Interrupts vor RAM-Initialisierung und kehrt zurück.
+- `firmware/src/main.rs`: bindet den Hook ein und hält Interrupts bis zu einer späteren, geprüften Übergabe gesperrt.
+- Bewusst keine MMIO-Zugriffe, keine Clock-Umschaltung, keine GPIO-Pegeländerung, kein LCD und keine RF-Initialisierung.
+- Das ist nur eine kontrollierte frühe CPU-Zustandsmaßnahme, keine Aussage über einen sicheren geerbten Hardwarezustand.
+
 ## Konkrete Integrationsentscheidung
 
 - `firmware/Cargo.toml` enthält aktuell nur Cortex-M-Runtime, AT32-PAC und Kalibrierungsbibliothek. Die Display- und Startup-Crates sind dort noch nicht als Abhängigkeiten integriert.
@@ -116,9 +123,10 @@ Der eingesehene C++-Startpfad folgt auf hoher Ebene ebenfalls dem üblichen Must
 
 ## Verifikationsstatus
 
+- Erster Assembly-Pre-RAM-Hook committed: ja.
 - Quellcode gelesen: ja.
 - Ablaufvergleich Rust / RT-880-Analyse / Fagci: ja, konzeptionell und auf Dateiebene.
-- Codeänderung an Firmware: noch nein.
+- Codeänderung an Firmware: erster minimaler Pre-RAM-Hook; keine Peripherieinitialisierung.
 - Hosttests: nicht ausgeführt.
 - Cross-Build: nicht ausgeführt.
 - GitHub Actions: nicht gestartet.
