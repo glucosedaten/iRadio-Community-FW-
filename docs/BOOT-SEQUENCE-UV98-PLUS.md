@@ -34,6 +34,21 @@ identify DMA channel ownership, watchdog state, peripheral bus activity, GPIO
 levels, or external RF state. Those require exact AT32F423 register definitions
 and board-specific evidence before any read or write is added.
 
+### Read-only DMA channel inventory
+
+`firmware/src/startup_dma.rs` observes both seven-channel DMA controllers
+using the AT32F423 Series Reference Manual Rev 2.03 register map:
+DMA1 at `0x4002_6000`, DMA2 at `0x4002_6400`, with clock gates in
+`CRM_AHBEN1` bits 22 and 24. When a controller clock is enabled, it reads
+the status register and each channel's control and remaining-count registers.
+A disabled clock gate causes the channel registers to be skipped.
+
+The observer only reads state. It does not clear DMA flags, stop channels,
+change request multiplexing, or modify clock/reset registers. A set channel
+enable bit is reported as active configuration, not proof that a transfer is
+currently progressing. This reference-manual mapping still requires exact MCU
+and board confirmation on the physical UV-98 Plus.
+
 ### Read-only peripheral clock and watchdog inventory
 
 `firmware/src/startup_peripherals.rs` snapshots CRM AHBEN1/AHBEN2/APB1EN and the
