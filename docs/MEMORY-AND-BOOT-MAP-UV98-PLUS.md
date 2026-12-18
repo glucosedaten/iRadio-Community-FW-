@@ -277,3 +277,71 @@ Das sind Hinweise auf Programmstruktur und Funktionsbereiche, aber noch keine en
 5. Herkunft und Umfang des 4-MiB-Backups durch Dokumentation des Backup-Werkzeugs klären; es nicht als vollständiges Gerätebackup behandeln, bevor MCU-Flash/Bootmemory-Abdeckung ausdrücklich nachgewiesen ist.
 
 **Sicherheitsstatus bleibt unverändert:** alle Befunde sind read-only. Kein Build, keine GitHub Action, kein Flashen, kein Löschen und kein Schreibtest. Die PTT-Recovery, Bootmemory, USD und unbekannten Speicherbereiche bleiben ausdrücklich geschützt.
+
+
+## 15. NicSure-Dokumentation und separater SPI-Backup-Pfad – UV-98-spezifische Klarstellung
+
+Die offizielle NicSure/nicFW-Dokumentation trennt ausdrücklich den Vorgang **Firmware Flashing** vom Vorgang **Storage Backup / Restore**. Das ist für die Interpretation der vom Besitzer bereitgestellten Datei `stock_flashbackup_uv98plus.880spi` entscheidend.
+
+### 15.1 Modellprofile und Flash-Modus laut NicSure
+
+Die NicFW-Firmware-Tab-Dokumentation nennt zwei getrennte Profile:
+- Radtel RT-880
+- iRadio UV-98
+
+Zusatzregel: Bei Radtel-Geräten mit Seriennummer unter 300 soll beim Flashen das Profil iRadio UV-98 ausgewählt werden. Die Anleitung beschreibt den Flash-Einstieg durch Ausschalten und Einschalten bei gedrückter PTT; Display bleibt dunkel und die grüne LED leuchtet. Die Baudrateneinstellung in der Oberfläche wird laut Dokumentation beim Firmware-Flash nicht verwendet.
+
+NicSure beschreibt außerdem unterschiedliche Abschlussabläufe:
+- Beim Flashen von nicFW kann der Fortschritt 100 % erreichen und danach in einen Timeout laufen; laut Anleitung ist das erwartetes Verhalten und das Radio soll aus- und wieder eingeschaltet werden.
+- Beim Stock-Firmware-Flash soll das Radio nach Abschluss automatisch neu starten.
+
+Quelle: https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/Firmware-Tab.md
+
+### 15.2 NicSure bezeichnet den separaten Sicherungsvorgang als Storage-Backup
+
+Die gleiche Dokumentation beschreibt die Sicherung getrennt vom Firmware-Flash:
+- NicSure empfiehlt, direkt nach dem ersten Start von nicFW und vor jeder Bedienung des Funkgeräts ein vollständiges Backup des **storage chip** zu erstellen.
+- Der Dialog verwendet die Funktionen `Read Flash Image`, `Save Flash Image`, `Load Flash Image` und `Write Flash Image`.
+- Die Wiederherstellung wird laut Anleitung durchgeführt, während das Funkgerät läuft und nicFW gestartet ist; anschließend wird das Gerät ausgeschaltet und bei Bedarf Stock-Firmware erneut geflasht.
+- NicSure stellt außerdem eigene Images für UV98 Plus, RT-880, RT-880G und RT-950 Pro bereit.
+
+Quelle: https://www.patreon.com/nicsure/posts/rt-880-g-uv98-rt-141763099
+
+**Schlussfolgerung für unser konkretes 4-MiB-File:** Die Größe von 4.194.304 Byte und der Dateityp `.880spi` passen zu einem externen 4-MiB-SPI-Storage-Image. NicSure beschreibt diesen Sicherungspfad ausdrücklich als Storage-Chip-Backup. Damit ist die Datei eine wertvolle Sicherung dieses Storage-Inhalts, aber **kein nachgewiesenes Backup des internen AT32-MCU-Main-Flashs, des Bootmemorys oder der USD**. Sie darf nicht als alleinige Rettungssicherung für einen beschädigten MCU-Bootloader oder eine beschädigte interne Firmware behandelt werden.
+
+### 15.3 Unabhängige Drittanbieter-Implementierung des SPI-Lesewegs
+
+Im öffentlichen Projekt https://github.com/rampa069/RT880-flasher/blob/main/spi-tool.go ist ein eigener SPI-Backup-/Restore-Pfad dokumentiert:
+- angenommene SPI-Kapazität: 4 MiB;
+- Blockgröße: 1.024 Byte;
+- 4.096 Lesevorgänge für ein vollständiges 4-MiB-Image;
+- Lese-Befehl `0x52`;
+- Antwortformat laut Code: 3 Byte Header, 1.024 Datenbytes, 1 Byte Prüfsumme;
+- der Code bietet zusätzlich einen Schreibpfad mit Befehl `0x57`.
+
+Das ist eine unabhängige Reverse-Engineering-Implementierung und nicht der Quellcode von NicSure RMS. Sie stützt die Interpretation eines separaten SPI-Storage-Kanals, beweist aber nicht, dass NicSure exakt dasselbe Protokoll oder dieselbe Adressierung verwendet. Die dortige 4-MiB-Annahme ist ebenfalls keine Identifikation des real bestückten Flash-Chips im konkreten UV-98 Plus.
+
+### 15.4 Firmware-Flasher und SPI-Storage sind zwei verschiedene Pfade
+
+Der rampa-Flasher `main.go` verwendet für den MCU-Firmware-Transfer einen eigenen seriellen Updatepfad:
+- 115200 Baud, 8N1;
+- 251.904 Byte Firmwarepuffer;
+- 246 Blöcke zu je 1.024 Byte;
+- Firmwaredatenpakete mit Typ `0x57`;
+- Modellprofil iRadio oder Radtel verändert die Protokoll-Prüfsummen.
+
+Im ausgeführten Code sind für iRadio die Connect-/Update-/End-Prüfsummen `0x81`, `0xC6`, `0x5F`; für RT-880 `0xD3`, `0x18`, `0xB1`. Der Code setzt den zusätzlichen Daten-Prüfsummenoffset für iRadio auf 0 und für RT-880 auf 82. Ein Kommentar im iRadio-Zweig widerspricht dieser Zuweisung; maßgeblich ist hier die tatsächlich ausgeführte Zuweisung und Berechnung. Die Modellwahl ändert in diesem Hostcode die Protokollparameter, während Puffergröße und Blockzahl gleich bleiben.
+
+Quelle: https://github.com/rampa069/RT880-flasher/blob/main/main.go
+
+Auch dieser Hostcode enthält keine absolute MCU-Flash-Adresse im Datenpaket. Die tatsächliche physische Zieladresse und Löschstrategie liegen auf der Radio-/Bootloader-Seite und sind weiterhin nicht abschließend verifiziert.
+
+### 15.5 Konsequenzen für unsere Backup- und Recovery-Strategie
+
+Ab sofort führen wir zwei getrennte Sicherungskategorien:
+1. **Externes SPI-Storage-Image:** die vorhandene 4-MiB-Datei `stock_flashbackup_uv98plus.880spi`; wertvoll für Storage-/Codeplug-/Einstellungsdaten, genauer Inhalt noch nicht vollständig dekodiert.
+2. **Interner MCU-Firmware-/Bootpfad:** weiterhin nicht durch diese Datei gesichert oder nachgewiesen. Die PTT-Recovery funktioniert am Gerät, aber Bootloader-Image, interne Flash-Lesbarkeit und vollständige Wiederherstellbarkeit sind getrennt zu klären.
+
+Vor einem ersten eigenen Firmware-Flash brauchen wir deshalb zusätzlich eine belastbare Aussage darüber, wie die originale iRadio-Upgrade-Software den internen MCU-Bereich beschreibt und welche Bereiche sie löscht/schreibt. Die externe 4-MiB-SPI-Sicherung allein genügt dafür nicht.
+
+**Sicherheitsstatus:** Keine Flash-Aktion, kein Restore, kein Schreibtest, kein Build und keine GitHub Actions. Diese Ergänzung ist ausschließlich Dokumentation von Quellcode und offizieller NicSure-Anleitung.
