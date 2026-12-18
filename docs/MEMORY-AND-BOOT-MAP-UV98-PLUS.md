@@ -345,3 +345,49 @@ Ab sofort führen wir zwei getrennte Sicherungskategorien:
 Vor einem ersten eigenen Firmware-Flash brauchen wir deshalb zusätzlich eine belastbare Aussage darüber, wie die originale iRadio-Upgrade-Software den internen MCU-Bereich beschreibt und welche Bereiche sie löscht/schreibt. Die externe 4-MiB-SPI-Sicherung allein genügt dafür nicht.
 
 **Sicherheitsstatus:** Keine Flash-Aktion, kein Restore, kein Schreibtest, kein Build und keine GitHub Actions. Diese Ergänzung ist ausschließlich Dokumentation von Quellcode und offizieller NicSure-Anleitung.
+
+
+## 16. NicSure RMS-Flashing-Fehler: unbekannte Daten in der hinteren Hälfte des Programmspeichers
+
+Ein NicSure-Beitrag mit dem Titel **„RMS Firmware Flashing Issue Recovery“** beschreibt einen schwerwiegenden Fehler beim Schreiben permanenter Kanäle in den Programmspeicher. NicSure erklärt, dass Radtel Daten in der hinteren Hälfte des Programmspeichers abgelegt hatte. Die RMS-Funktion für permanente Kanäle schrieb in denselben Bereich und überschrieb dadurch vorhandene Inhalte.
+
+Quelle: https://www.patreon.com/nicsure/posts/rms-firmware-173380427
+
+### 16.1 Gesicherte Aussagen aus dem Fehlerbericht
+
+- Radtel hatte zusätzliche Daten in der hinteren Hälfte des Programmspeichers abgelegt.
+- NicSure hatte den Bereich zunächst für permanente Kanäle verwendet und kannte die vorhandenen Radtel-Daten nicht.
+- Das Schreiben permanenter Kanäle überschrieb diese Daten.
+- Zusätzlich gab es einen separaten Fehler im RMS-Firmware-Flasher, durch den ein teilweise beschädigtes Firmware-Image geschrieben werden konnte.
+- NicSure erklärte, beide Fehler identifiziert zu haben; die Korrektur des RMS-Flasher-Fehlers sollte in RMS-Version 17b enthalten sein.
+- Für betroffene Geräte mit permanenten Kanälen beschreibt NicSure einen Recovery-Weg über `recovery.btf`, anschließend den Radtel Flashing Tool/Web Flasher und danach erneutes Flashen der gewünschten Firmware.
+- Für Geräte ohne permanente Kanäle nennt der Beitrag erneutes Flashen über Radtel Flashing Tool oder Web Flasher als Korrektur.
+- Der Beitrag weist ausdrücklich an, bis zur korrigierten RMS-Version keine Firmware mit dem RMS zu flashen, sondern Radtel Flashing Tool oder Web Flasher zu verwenden.
+
+### 16.2 Exakte Adressen sind im Bericht nicht genannt
+
+Der Bericht nennt **keine konkrete Startadresse, Endadresse, Sektorgröße oder Byte-Länge** für die Radtel-Daten in der hinteren Hälfte des Programmspeichers. Die Formulierung „latter half of the program memory“ darf deshalb nicht eigenmächtig in einen exakten Bereich wie `0x08020000–0x0803FFFF` übersetzt werden.
+
+Für unser Projekt ist der Befund trotzdem entscheidend: Der gesamte obere/hintere Teil des MCU-Main-Flash muss als **belegt oder zumindest potenziell belegt** gelten, bis wir die Datenstruktur und alle Firmware-/Bootloader-Referenzen nachvollzogen haben. Insbesondere dürfen wir keine eigene permanente Konfiguration, Kanalliste, Settings oder sonstige Daten in diesen Bereich legen.
+
+### 16.3 Übertragbarkeit auf das konkrete iRadio UV-98 Plus
+
+Der gefundene Recovery-Beitrag steht im NicSure-Kontext der RMS-/nicFW950-Veröffentlichungen. Er beschreibt Radtel-Programmspeicher und einen RMS-Flasher-Fehler, nennt aber nicht ausdrücklich die konkrete Hardware-Revision des Besitzergeräts iRadio UV-98 Plus.
+
+Daher gilt:
+- Der Befund ist eine starke Warnung für die verwandte RT-880/UV-98/RMS-Firmwarefamilie.
+- Er ist **kein eigenständiger Nachweis**, dass exakt dieselbe Datenstruktur an exakt denselben Adressen in jeder UV-98-Plus-Revision liegt.
+- Die konkrete UV-98-Plus-Adresse muss über Original-iRadio-Images, deren Linker-/HEX-Adressen, Readback oder dokumentierte Bootloader-/Updater-Operationen ermittelt werden.
+- Die bisherige Update-Image-Spanne `0x08002800–0x0803FFFF` bedeutet nicht, dass jeder Bytebereich darin freier Anwendungscode ist. Ein Update-Puffer kann auch reservierte Daten-/Metadatenbereiche enthalten oder beim Update überschreiben.
+
+### 16.4 Neue Schutzregel für unser Firmwareprojekt
+
+Bis zur vollständigen Kartierung gilt:
+1. Kein eigener Datenspeicher im oberen/hinteren MCU-Flash.
+2. Keine permanenten Kanäle oder Konfigurationsdaten im MCU-Flash.
+3. Keine Annahme, dass die zweite Hälfte des Main-Flash frei ist, auch wenn sie im Update-Image-Puffer enthalten ist.
+4. Firmware-Linkerbereich und Firmware-Update-Schreibbereich müssen getrennt dokumentiert werden.
+5. Die Originaldaten des Herstellers müssen erhalten bleiben; ein Firmware-Image mit Füllbytes darf nicht als Beleg für ungenutzten Flash interpretiert werden.
+6. Die fehlerhafte RMS-Flashing-Funktion wird nicht als Referenz für unser eigenes Flashverfahren verwendet.
+
+**Sicherheitsstatus:** Reine Quellcode-/Dokumentationsrecherche. Keine Übernahme von NicSure-Code, keine Änderung an Flash- oder Linkergrenzen, kein Build, keine GitHub Actions, kein Flashen und kein Schreibtest.
