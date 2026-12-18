@@ -13,6 +13,7 @@ use cortex_m_rt::entry;
 
 mod clock_observe;
 mod startup_context;
+mod startup_dma;
 mod startup_nvic;
 mod startup_peripherals;
 
@@ -26,6 +27,7 @@ fn main() -> ! {
     // acted upon until a qualified output and recovery path exist.
     let _context = startup_context::observe();
     let _nvic = unsafe { startup_nvic::observe() };
+    let _dma = unsafe { startup_dma::observe() };
     let _peripherals = unsafe { startup_peripherals::observe() };
     let _clock = unsafe { clock_observe::read_profile() };
     // PRIMASK remains set. No peripheral or interrupt ownership is assumed.
