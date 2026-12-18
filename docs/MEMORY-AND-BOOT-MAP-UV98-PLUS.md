@@ -188,3 +188,92 @@ Die CPS-Programmdatei selbst wurde in dieser Analyse noch nicht disassembliert. 
 - Update-Implementierung: https://github.com/rampa069/RT880-misc/blob/main/RT-880_V1.06_Upgrade_Tool_250417/update.py
 - UV-98-Plus HEX-Datensatz: https://github.com/rampa069/RT880-misc/blob/main/RT-880_V1.06_Upgrade_Tool_250417/firmware_data_uv.py
 - Radtel offizielle Software-/Firmware-Downloadseite (RT-880/RT-880G CPS und Firmwarepakete): https://www.radtels.com/pages/software-download
+
+
+## 14. Vom Besitzer bereitgestellte Originaldateien – Analyseprotokoll
+
+Am 18.12.2026 wurden vier Dateien zur read-only Analyse bereitgestellt. Die folgenden Prüfsummen identifizieren exakt die untersuchten Dateien. Die Dateien wurden nicht verändert.
+
+| Datei | Größe | SHA-256 |
+|---|---:|---|
+| `RT-880_CPS_V1_10_250806_1.zip` | 1.110.056 Byte | `d689bd8d70732d52d904de1c1c57764b944f2a02bd3aec0b33b5740581028b8d` |
+| `stock_flashbackup_uv98plus.880spi` | 4.194.304 Byte | `f7ee44ade3f8e08c08ea6040f786f0d2fa9090cd1ac5f4aa6f7aaa4fb2c98091` |
+| `RT-880_Upgrade_V1_16_250915 (1).bin` | 251.904 Byte | `eaef215cc7084dcd94281bbffb7ab6e2dd1e79ce135f01c90e3dbc691dd16bfc` |
+| `RT880-FlasherX-master.zip` | 217.072 Byte | `2305e594c92d01d9502469fcc2bef56c8c5b310b99e1a9e15d126ce3b8cf7ea1` |
+
+### 14.1 Firmware V1.16 – direkt hochgeladene BIN
+
+Die Datei ist exakt 251.904 Byte groß (`0x3D800`). Die ersten acht 32-Bit-Wörter (Little Endian) lauten:
+
+| Vektorindex | Wert | Interpretation |
+|---|---:|---|
+| 0 | `0x200099C8` | plausibler initialer Stack Pointer im SRAM |
+| 1 | `0x08002AC1` | plausibler Thumb-Reset-Handler; Instruktionsadresse `0x08002AC0` |
+| 2 | `0x0801B321` | weiterer Vektoreintrag |
+| 3 | `0x080145C9` | weiterer Vektoreintrag |
+| 4 | `0x080183B1` | weiterer Vektoreintrag |
+
+Das stützt die Interpretation, dass die BIN ein Anwendungsimage und kein vollständiges Abbild des internen MCU-Flashs ist. Der Reset-Handler liegt nur 0x2C1 Byte nach der vermuteten Basis `0x08002800`. Zusammen mit dem Update-Tool-Befund aus Abschnitt 11 ist `0x08002800` als Image-/Update-Basis stark gestützt, aber noch nicht am konkreten Gerät durch einen internen Flash-Readback bestätigt.
+
+### 14.2 FlasherX-Archiv – Inhalt und Implementierung
+
+Das Archiv `RT880-FlasherX-master.zip` enthält:
+- README mit Zweckbeschreibung: plattformübergreifender BIN-Flasher für Radtel RT-880 und iRadio UV-98;
+- Avalonia/.NET-8-Projekt und den C#-Quellcode `MainWindow.axaml.cs`;
+- `RT-880-V1.15_250612.bin` (251.904 Byte);
+- `RT-880_Upgrade_V1_16_250915.bin` (251.904 Byte).
+
+Die im Archiv enthaltene V1.16-Datei ist **bytegenau identisch** mit der separat hochgeladenen V1.16-BIN (gleiche Länge und SHA-256). V1.15 ist nicht identisch; ihre SHA-256 lautet `59f4e40989c8d28b8573a4f2a5b16defcb589a7dbb59adb1a3c628472b22696c`.
+
+Der sichtbare FlasherX-Quellcode zeigt:
+- serielle Verbindung mit 115200 Baud, ohne Parität, 8 Datenbits, 1 Stoppbit;
+- Lese-Timeout 5000 ms;
+- zwei identische Handshake-Pakete mit Typ `0x39`, Kennung `0x3305`, Nutzbyte `0x10`; nach jedem Paket wird ACK `0x06` erwartet;
+- anschließend ein Paket mit Typ `0x39`, Kennung `0x3305`, Nutzbyte `0x55`, ebenfalls mit ACK;
+- Firmware wird auf das nächste Vielfache von 1024 Byte aufgerundet; der neu angelegte Puffer ist nullinitialisiert und die BIN wird an den Anfang kopiert;
+- Datenblöcke werden als Pakettyp `0x57` gesendet. Das Adressfeld enthält den aktuellen Pufferindex `i` (in 1024er Schritten), gefolgt von 1024 Datenbytes;
+- nach jedem Datenpaket wird ACK erwartet; nach dem letzten Block wird ein weiteres ACK gelesen;
+- Paketprüfsumme: Startwert `0x00`, wenn die UV-98-Auswahl (ComboBox-Index 1) aktiv ist, andernfalls `0x52`; anschließend werden alle vorherigen Paketbytes modulo 256 addiert;
+- die Oberfläche bietet die Modellauswahl „Radtel RT-800“ und „iRadio UV-98“. Die Bezeichnung RT-800 in der UI ist auffällig und darf nicht stillschweigend in RT-880 geändert werden.
+
+**Wichtige Abgrenzung:** FlasherX zeigt den PC-seitigen Paketaufbau und den übertragenen relativen Blockindex. Der Quellcode enthält keine absolute MCU-Flash-Adresse und beweist nicht selbst, auf welche physische Adresse der Radio-Bootloader die Blöcke schreibt. Er zeigt auch keinen PTT-Tastendruck oder die interne Boot-ROM-Implementierung. Die Radio-Seite und die Zuordnung des relativen Index zur Flash-Adresse bleiben separat zu verifizieren. Der Status-Text „Erasing Flash“ ist eine UI-Meldung; aus dem Hostcode allein lässt sich nicht ableiten, welche Sektoren oder Speicherbereiche der Bootloader tatsächlich löscht.
+
+### 14.3 4-MiB-Stock-Backup – bestätigte Muster und Grenzen
+
+Die Backup-Datei ist exakt 4 MiB groß. Das ist mit einem 4-MiB-SPI-NOR-Dump vereinbar und passt zum verwandten W25Q32-Profil aus Abschnitt 3. Die Dateiendung und Dateigröße allein beweisen aber weder den tatsächlich ausgelesenen Chip noch, dass das Backup ausschließlich oder vollständig den externen SPI-NOR enthält.
+
+Ein klar regelmäßiger Datensatzbereich wurde gefunden:
+- erster erkennbarer Zonendatensatz bei Datei-Offset `0x01C000`;
+- Datensatzabstand `0x200` (512 Byte);
+- 256 fortlaufende Namensmuster von `Zone-001` bis `Zone-256`;
+- letzter Datensatz beginnt bei `0x03BE00`;
+- der Zonenname steht jeweils ab Datensatzoffset `+0x04`;
+- die ersten vier Bytes des ersten Datensatzes sind `0F 0F FF FF`; bei den folgenden untersuchten Datensätzen `00 00 FF FF`;
+- ab Datensatzoffset `+0x14` sind beim ersten Datensatz Little-Endian-16-Bit-Werte zu sehen (z. B. 0 bis 13 sowie `0x008E)), gefolgt von `0xFFFF`-Füllwerten.
+
+Diese Muster sprechen für eine Zone-Tabelle mit Metadaten und Kanal-/Eintragsverweisen. Die genaue Feldbedeutung, der Sonderwert `0x008E`, die maximale Anzahl tatsächlicher Kanaleinträge und die Verknüpfung zu Kanalrecords sind **noch nicht** entschlüsselt. Die übrigen Backup-Bereiche wurden noch nicht zuverlässig als Kanäle, Einstellungen, Kalibrierung, FM-/NOAA-Daten oder firmware-spezifische Slots klassifiziert.
+
+Bytehäufigkeiten des gesamten Dumps: etwa 34,47 % `0xFF`, 14,46 % `0x00`. Das ist eine grobe Strukturbeobachtung, keine Speicherbelegungs- oder Partitionsanalyse.
+
+### 14.4 CPS V1.10 – sichtbare Programmressourcen
+
+Das ZIP enthält eine Windows-EXE `RT-880 CPS_V1_10_250806.exe` mit 1.677.824 Byte. Eine erste statische Ressourcen-/String-Sichtung findet unter anderem:
+- `UV98P Comm`, `Comm Port`, `Communication Error!`;
+- `ReadForm`, `WriteForm`;
+- `listChannel`, `listZone`, `ListZoneChecked`, `ListZoneUnChecked`;
+- `numZoneOfA`, `numZoneOfB`, `numZoneOfC`;
+- `SaveAllChannel`, `SaveAllFMChannel`;
+- `addrFlash`, `WriteStep`, `WriteAddr`;
+- UI-Begriffe für Kanal, Zone, NOAA, FM Radio Channel, Zone Selection und Channel Free.
+
+Das sind Hinweise auf Programmstruktur und Funktionsbereiche, aber noch keine entschlüsselten Kommunikationsbefehle oder belastbaren Flash-Adressen. Die Methoden/Assemblies wurden noch nicht vollständig dekompiliert oder dynamisch untersucht. Insbesondere dürfen die CPS-Codeplug-Adressen nicht aus dem Firmware-Updater abgeleitet werden.
+
+### 14.5 Konsequenzen und nächste read-only Untersuchungen
+
+1. Zone-Datensatz vollständig feldweise analysieren und Kanalreferenzen mit möglichen Kanalrecords korrelieren.
+2. CPS-Methoden für Read/Write, insbesondere `addrFlash`, `WriteStep` und `WriteAddr`, dekompilieren und Kommunikationsprotokoll dokumentieren.
+3. FlasherX-Hostprotokoll mit dem älteren RT-880-Updater vergleichen; Unterschiede bei Paketformat, Prüfsummenmodell und Modellkennung festhalten.
+4. V1.15/V1.16 byteweise vergleichen und Änderungen den Image-Adressen zuordnen.
+5. Herkunft und Umfang des 4-MiB-Backups durch Dokumentation des Backup-Werkzeugs klären; es nicht als vollständiges Gerätebackup behandeln, bevor MCU-Flash/Bootmemory-Abdeckung ausdrücklich nachgewiesen ist.
+
+**Sicherheitsstatus bleibt unverändert:** alle Befunde sind read-only. Kein Build, keine GitHub Action, kein Flashen, kein Löschen und kein Schreibtest. Die PTT-Recovery, Bootmemory, USD und unbekannten Speicherbereiche bleiben ausdrücklich geschützt.
