@@ -18,8 +18,21 @@ RAM, stack, peripherals, clocks, GPIOs, or RF. The post-RAM entry keeps PRIMASK 
 It accepts only privileged Thread mode using MSP with configurable interrupts
 masked. It does not alter processor state and rejects handler mode, unprivileged
 execution, PSP use, or an unmasked interrupt state. This is only a CPU-context
-guard: it does not prove that NVIC pending bits, DMA, watchdogs, peripherals,
-GPIO outputs, or bootloader-owned resources are safe.
+guard: it does not prove that peripheral or bootloader-owned resources are safe.
+
+### Read-only NVIC/system-control inventory
+
+`firmware/src/startup_nvic.rs` reads the Cortex-M ICTR, NVIC enable and
+pending banks, SCB ICSR/VTOR/AIRCR/SHCSR, and SysTick LOAD/CURRENT. The number of
+NVIC banks is bounded to the architectural 16-bank maximum. It does not write
+NVIC/SCB registers, clear pending IRQs, or read SysTick CTRL because that read
+clears COUNTFLAG. The snapshot reports whether external IRQ enable/pending bits
+are present and exposes active/pending core exceptions.
+
+This inventory is not proof of safe peripheral takeover. NVIC state does not
+identify DMA channel ownership, watchdog state, peripheral bus activity, GPIO
+levels, or external RF state. Those require exact AT32F423 register definitions
+and board-specific evidence before any read or write is added.
 
 ### Read-only MCU and clock observation
 
@@ -41,7 +54,7 @@ register snapshot is not a physical clock measurement or proof of PCB identity.
 
 - Exact MCU/PCB revision and bootloader entry contract.
 - Application flash boundary and recovery procedure on this physical unit.
-- NVIC pending state, DMA, watchdog, inherited peripheral and GPIO ownership.
+- DMA channel ownership, watchdog state, inherited peripheral and GPIO ownership.
 - Clock source accuracy, oscillator tolerance, voltage/flash timing, and any
   clock transition sequence.
 - LCD controller, wiring, reset/backlight polarity, and SPI timing.
