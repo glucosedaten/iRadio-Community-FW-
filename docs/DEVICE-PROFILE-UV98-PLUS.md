@@ -5,7 +5,7 @@
 | Merkmal | Wert |
 |---|---:|
 | Modell | iRadio UV-98 Plus |
-| Seriennummer | 25UV98P01717 |
+| Seriennummer (letzte drei Stellen) | 717 |
 | Sendeleistung (Typenschild) | 10 W |
 | Versorgungsspannung (Typenschild) | 7,4 V |
 | VHF-Bereich (Typenschild) | 136–174 MHz |
