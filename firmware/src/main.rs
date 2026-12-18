@@ -24,7 +24,7 @@ fn main() -> ! {
     // Read-only checks after runtime memory initialization. Results are not
     // acted upon until a qualified output and recovery path exist.
     let _context = startup_context::observe();
-    let _nvic = startup_nvic::observe();
+    let _nvic = unsafe { startup_nvic::observe() };
     let _clock = unsafe { clock_observe::read_profile() };
     // PRIMASK remains set. No peripheral or interrupt ownership is assumed.
     idle()
