@@ -1,117 +1,124 @@
 # UV-98 Plus – abgeleitete Boot-Sequenz
 
-Status: Entwurfs- und Quellcodeabgleich auf `development`. Keine Hardwaremessung, kein Build, kein Flashvorgang.
+Status: Quellcodeabgleich auf `development`. Dieses Dokument ist ein Implementierungsplan, keine Hardwarefreigabe. Kein Build und kein Flashvorgang.
 
-## Ziel der ersten lauffähigen Stufe
+## Ziel der ersten Stufe
 
-Ein eigenständiger, möglichst kleiner Startpfad für das UV-98 Plus:
+Ein möglichst kleiner eigenständiger Startpfad:
 
-1. MCU-Laufzeitstart und sichere Übernahme des Startzustands.
+1. MCU-Runtime und kontrollierte Startübernahme.
 2. Taktquelle und Bus-Takte kontrolliert initialisieren.
-3. GPIO-/Busbesitz geordnet übernehmen; nicht benötigte Funk- und PA-Steuerungen bleiben unangetastet bzw. in einem nachweislich sicheren Zustand.
-4. LCD-Bus initialisieren.
-5. ST7789-Display initialisieren und einen einfachen blauen UV-98-PLUS-Startbildschirm anzeigen.
-6. Danach erst Tastatur, Frequenzeingabe und VFO A ergänzen.
+3. Nur LCD-relevante GPIO-/Busressourcen übernehmen.
+4. ST7789 initialisieren und einen blauen UV-98-PLUS-Startbildschirm anzeigen.
+5. Danach in einer einfachen Schleife bleiben.
 
-In dieser Stufe keine BK4819-Initialisierung, kein Senden, keine Speicher-/Scan-/Dual-Watch-Funktionen und keine zusätzlichen VFOs.
+Tastatur, Frequenzeingabe und VFO A folgen als nächste Ausbaustufe. BK4819, Senden, NOR-Speicher, Scan, Dual Watch und weitere VFOs gehören ausdrücklich nicht in den ersten Display-Boot.
 
-## Quellenvergleich
+## Vergleich der Startabläufe
 
-### Rust-Projekt
+### Rust-Stage0
 
-- `firmware/src/main.rs` ist derzeit nur ein Build-/Startup-Gerüst: Interrupts sperren und in `WFI` warten. Es konfiguriert weder Board-Takt noch GPIO, LCD oder Funk.
-- `crates/diag-startup` enthält bereits einen wesentlich weitergehenden experimentellen Startpfad:
-  - frühe Assembly-Übernahme vor RAM-Initialisierung;
-  - nach RAM-Initialisierung erneute Prüfung des Startkontexts und der MCU-Identität;
-  - begrenzte Registersequenzen zur Stilllegung geerbter Bus-/DMA-/IRQ-Zustände;
-  - anschließende Taktinitialisierung mit Readback-Prüfungen.
-- Dieser Diagnosepfad ist ausdrücklich kein fertiger Produktstart und darf nicht unverändert als Minimal-Firmware übernommen werden.
-- `crates/lcd-at32/src/hardware.rs` bindet SPI3 an die LCD-Pins. Der Konstruktor ist `unsafe` und verlangt ausdrücklich eine qualifizierte Platine, passende LCD-Verdrahtung, Busruhe, Takt- und Pinbedingungen. Er führt selbst noch keine Display-Kommandosequenz aus.
-- `crates/display` stellt die Display-Abstraktion bereit; die eigentliche Panel-Initialisierung muss als eigener, kontrollierter Schritt erfolgen.
+`firmware/src/main.rs` (aktuelle Blob-SHA beim letzten Audit: `5573ec48aca9a86a69dd9f2b4bd261bb881b28b5`) ist derzeit nur ein Build-/Startup-Gerüst: Interrupts sperren und in `WFI` warten. Es konfiguriert weder Board-Takt noch GPIO, LCD oder Funk.
 
-### RT-880-Referenzanalyse im Rust-Repository
+### Rust-Diagnoseprogramm
 
-Die statische Analyse des verwandten RT-880-1.16-Images dokumentiert:
+`firmware-diagnostic/src/main.rs` (beim letzten Audit: `382264363fcc2fb33cbb683206481b754790805a`) besitzt bereits einen weitreichenden Ablauf:
 
-- Reset/Runtimestart ruft `SystemInit` auf.
-- Die Anwendung konfiguriert danach den Systemtakt.
-- Anschließend wird der Vektor-Tabellenzeiger auf den Anwendungsbereich gesetzt und eine kurze Verzögerung ausgeführt.
-- Danach folgt die allgemeine Board-Initialisierung.
-- NOR-SPI2 und LCD-Initialisierung sind getrennte spätere Schritte.
+- `startup::early_quiesce()` und `startup::initialize()`;
+- Übernahme der PAC-Peripherie und DWT-Zeitbasis;
+- Pin-Aufteilung und Übernahme der RF-Steuerungen;
+- RF-Shutdown-Sequenz;
+- NOR-SPI2, LCD-SPI3 und Tastatur;
+- anschließend App, Speicher und weitere Diagnose-/Radiofunktionen.
 
-Die abgeleiteten 48 MHz Core-/12 MHz SPI2-Werte stammen aus der statischen Referenzanalyse und synthetischen Registertests. Sie sind keine physische Messung am UV-98 Plus und werden nicht ungeprüft als feste Sollwerte übernommen.
+**Entscheidung:** Diesen Einstieg nicht kopieren. Für unseren Minimalstart werden nur die nachweislich benötigten MCU-/Clock- und LCD-Bausteine isoliert. RF-, PA-, PTT-, NOR-, UART- und Tastaturpfade bleiben draußen.
 
-### Fagci RT-880-Firmware
+### Rust-Startbausteine
 
-Der eingesehene C++-Startpfad folgt ebenfalls dem üblichen Muster:
+- `crates/diag-startup`: enthält frühe Assembly-Übernahme, Identitäts-/Kontextprüfungen, begrenzte Registersequenzen und Taktinitialisierung. Der Hardwareadapter ist experimentell und darf nicht ohne Prüfung als Produktionsstart übernommen werden.
+- `crates/clock-profile`: enthält Clock-Profilprüfungen und Takt-/Delay-Konstanten. Die Profilprüfung allein initialisiert keine Takte und misst keinen Oszillator.
+- `crates/lcd-at32/src/hardware.rs`: experimenteller SPI3-Transport. Der Konstruktor ist `unsafe`, verlangt eine qualifizierte Platine, stabile Takte, ruhigen Bus und geklärte Pin-/Panelbedingungen. Er führt keine Panel-Kommandosequenz aus.
+- `crates/display/src/lib.rs`: enthält eine getrennte ST7789-Panel-Initialisierung und Display-Abstraktion. Die Profilwerte und Timingannahmen stammen aus verwandter RT880-Referenzanalyse, nicht aus einer Messung am konkreten UV-98 Plus.
+- `crates/board-pins`: stellt Besitztypen für den verwandten RT880-Pinplan bereit; die Dokumentation sagt ausdrücklich, dass dies keine physische Identifikation des UV-98 Plus ist.
 
-- MCU-/Board-Grundinitialisierung;
-- Takt- und Zeitbasis;
-- GPIO und Peripherie;
-- Display-Initialisierung;
-- Laden der Einstellungen und Start der Bedienoberfläche.
+### RT-880-Referenzanalyse
 
-Die Reihenfolge ist damit auf hoher Ebene ähnlich. Die konkreten Board-Initialisierungen enthalten jedoch auch geräteabhängige Steuerleitungen. Sie werden nicht pauschal kopiert. Es wird kein Fagci-Quellcode übernommen; die Referenz dient nur zum Vergleich der Ablauflogik.
+Die statische Analyse des verwandten RT-880-1.16-Images dokumentiert Reset/Runtimestart, Systemtakt, Vektor-Tabellenzeiger, kurze Verzögerung und danach Board-Initialisierung. NOR-SPI2 und LCD werden als getrennte spätere Schritte behandelt.
+
+Die abgeleiteten 48-MHz-Core-/12-MHz-SPI2-Werte stammen aus statischer Analyse und synthetischen Registertests. Sie sind keine physische Messung am UV-98 Plus.
+
+### Fagci RT-880
+
+Der eingesehene C++-Startpfad folgt auf hoher Ebene ebenfalls dem üblichen Muster: MCU-/Board-Grundinitialisierung, Takt/Zeitbasis, GPIO/Peripherie, Display, Einstellungen und Bedienoberfläche. Das stützt die Reihenfolge, beweist aber keine identische Pinbelegung oder Platinenrevision. Fagci-Code wird nicht kopiert; die Quelle dient als Ablaufreferenz.
 
 ## Abgeleitete Minimal-Sequenz
 
-Die erste eigene Rust-Bootsequenz soll aus klar getrennten Phasen bestehen:
-
 ### Phase A – MCU-Runtime
 
-- Cortex-M-Runtime übernimmt Reset und initialisiert RAM gemäß Linker-/Runtime-Vertrag.
-- Interrupts bleiben bis zur kontrollierten Übergabe gesperrt.
+- Cortex-M-Runtime initialisiert RAM gemäß Runtime-/Linker-Vertrag.
 - Keine Rust-Ausführung vor abgeschlossener RAM-Initialisierung.
-- Keine Annahme, dass geerbte DMA-, SPI- oder Interruptzustände automatisch harmlos sind.
+- Interrupts bleiben bis zur kontrollierten Übergabe gesperrt.
+- Geerbte DMA-, SPI- und Interruptzustände nicht als automatisch harmlos voraussetzen.
 
 ### Phase B – kontrollierte Startübernahme
 
-- Nur die bereits vorhandenen, begrenzten und getesteten Startprüfungen wiederverwenden, soweit sie für den Minimalpfad erforderlich sind.
-- MCU-/Flash-Identitätsprüfungen und Fehlerpfad beibehalten.
-- Keine Diagnose-UART-, RF-Probe-, NOR- oder Watchdog-Funktionen in den ersten Bildschirmstart hineinziehen, sofern sie dafür nicht zwingend benötigt werden.
+- Nur benötigte Startprüfungen wiederverwenden.
+- MCU-/Flash-Identitäts- und Kontextprüfungen sowie begrenzte Fehlerpfade beibehalten, soweit sie mit Stage0-Linker- und Loader-Vertrag vereinbar sind.
+- Keine Diagnose-UART-, RF-Probe-, NOR- oder Watchdog-Funktionen in den Displaystart hineinziehen, sofern sie dafür nicht zwingend benötigt werden.
 - Unbekannte oder nicht geprüfte Board-Steuerleitungen nicht verändern.
 
 ### Phase C – Takt
 
-- Taktinitialisierung als eigenständige Funktion mit begrenzten Wartezeiten und Readback.
-- Bei Timeout oder unerwartetem Registerzustand kontrolliert anhalten.
-- Bus-Taktwerte aus dem gewählten Clock-Profil ableiten, nicht als verstreute Konstanten duplizieren.
-- Keine Frequenz-/Timingannahme als physisch bestätigt bezeichnen, bevor sie am Gerät gemessen wurde.
+- Taktinitialisierung als eigenständige Funktion mit begrenzten Wartezeiten und Register-Readback.
+- Bei Timeout oder unerwartetem Zustand kontrolliert anhalten.
+- APB-/SPI-Takte aus einem einzigen Clock-Profil ableiten.
+- Keine Takt- oder Timingannahme als physisch bestätigt bezeichnen, bevor sie am Gerät gemessen wurde.
 
 ### Phase D – LCD
 
 - GPIO-/CRM-Besitz exklusiv und ohne konkurrierende Register-RMW-Operationen übernehmen.
-- LCD-CS inaktiv halten und Reset-/D/C-Leitungen erst nach geklärter Pin- und Pegelzuordnung steuern.
+- LCD-CS inaktiv halten; Reset-/D/C-Leitungen erst nach geklärter Pin- und Pegelzuordnung steuern.
 - SPI3 erst bei ruhigem Bus und bestätigtem Takt konfigurieren.
-- ST7789-Reset, Wartezeiten, Pixel-Format, Orientierung und Display-On in einer separaten Panel-Init-Funktion kapseln.
+- ST7789-Reset, Wartezeiten, Pixel-Format, Orientierung und Display-On in separater Panel-Init kapseln.
 - Zunächst nur einen statischen Vollbild-Hintergrund und wenige Text-/Grafikelemente ausgeben.
-- Backlight separat behandeln; PA4 wird vom vorhandenen LCD-SPI-Konstruktor ausdrücklich nicht übernommen.
+- Backlight separat behandeln. PA4 wird vom vorhandenen LCD-SPI-Konstruktor ausdrücklich nicht übernommen.
 
-### Phase E – Übergang zur Anwendung
+### Phase E – Minimaler Hauptlauf
 
 - Nach erfolgreicher Anzeige in eine einfache Hauptschleife wechseln.
-- Tastatur/Frequenzeingabe und VFO A kommen erst in einem folgenden, getrennten Schritt hinzu.
-- Funkchips und TX bleiben in dieser ersten Boot-Stufe vollständig außen vor.
+- Keine Radio-/RF-Initialisierung in dieser Stufe.
+- Tastatur, Frequenzeingabe und VFO A erst danach als separaten Schritt ergänzen.
+
+## Konkrete Integrationsentscheidung
+
+- `firmware/Cargo.toml` enthält aktuell nur Cortex-M-Runtime, AT32-PAC und Kalibrierungsbibliothek. Die Display- und Startup-Crates sind dort noch nicht als Abhängigkeiten integriert.
+- Der Stage0-Einstieg soll nicht direkt von `firmware-diagnostic` abhängen.
+- Vor einer Codeintegration müssen die Feature-Abhängigkeiten der Hardwareadapter, die tatsächliche `__pre_init`-Einbindung und der Linker-/Vektorvertrag geprüft werden. Ein bloßes Aufrufen von `startup::early_quiesce()` aus `main()` wäre nicht gleichwertig mit dem Diagnoseprogramm, weil dessen frühe Assembly-Übernahme vor der Rust-Runtime erfolgt.
+- Ebenso darf der LCD-Konstruktor nicht aufgerufen werden, bevor Clock-, GPIO- und Busbesitz tatsächlich hergestellt wurden.
+- Die Kandidaten PA15 CS, PB3 SCK, PB5 MOSI, PC13 D/C, PC14 RESET sowie SPI3/AF6 stammen aus verwandter RT880-Analyse. Sie sind keine physische Bestätigung für jede UV-98-Plus-Revision. PA4 Backlight bleibt separat und zunächst unangetastet.
 
 ## Bewusst nicht übernommen
 
 - Keine komplette Fagci-Board-Init.
+- Keine komplette Diagnose-Main-Funktion.
 - Keine ungeprüfte Übernahme von RF-/PA-/PTT-Pinpegeln.
-- Keine ungeprüfte Annahme, dass RT-880- und UV-98-Plus-Platinen in jeder Revision identisch sind.
-- Keine Änderung am Bootloader, an der NOR-Kalibrierung oder am externen Speicher.
-- Kein Flash-Image für das Gerät aus diesem Dokument ableiten.
+- Keine Annahme, dass RT-880 und UV-98 Plus in jeder Revision identisch sind.
+- Keine Änderung am Bootloader, an NOR-Kalibrierung oder externem Speicher.
+- Kein Flash-Image aus diesem Dokument ableiten.
 
-## Offene Freigabepunkte vor Hardwarecode
+## Nächste konkrete Codearbeit
 
-1. Die für das konkrete UV-98-Plus verwendete MCU-/Flash- und Linker-Konfiguration muss gegen die vorhandene Wiederherstellungs-/Installationsdokumentation konsistent sein.
-2. LCD-Pinbelegung, SPI-Instanz, SPI-Modus, Panel-Reset und Backlight müssen anhand der vorhandenen Referenzen nochmals gemeinsam geprüft werden. Der vorhandene SPI3-Pfad ist ein Kandidat, keine physische Bestätigung.
-3. Der genaue Panel-Init-Befehlssatz und die Timingwerte müssen von der passenden Referenz abgeleitet und als nicht gemessen gekennzeichnet werden.
-4. Erst nach dieser Prüfung wird der Minimalpfad in `firmware/src/main.rs` integriert. Der Diagnose-Einstieg bleibt getrennt.
+1. Minimalen Stage0-Abhängigkeitsgraphen für Startup/Clock/LCD festlegen.
+2. Die vor-RAM Assembly-Übernahme und den Rust-Einstieg als getrennte, nachvollziehbare Stufen integrieren.
+3. Clock-Readback und terminalen Fehlerpfad isolieren.
+4. Erst danach den SPI3-LCD-Adapter unter expliziten Vorbedingungen anbinden.
+5. Einen statischen blauen Startbildschirm zeichnen; noch keine Funkinitialisierung.
 
 ## Verifikationsstatus
 
 - Quellcode gelesen: ja.
-- Ablaufvergleich Rust / RT-880-Analyse / Fagci: ja, auf konzeptioneller Ebene.
+- Ablaufvergleich Rust / RT-880-Analyse / Fagci: ja, konzeptionell und auf Dateiebene.
+- Codeänderung an Firmware: noch nein.
 - Hosttests: nicht ausgeführt.
 - Cross-Build: nicht ausgeführt.
 - GitHub Actions: nicht gestartet.
