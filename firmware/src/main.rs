@@ -1,7 +1,7 @@
 //! Build-only Cortex-M4 startup exercise, not a radio firmware release.
 //!
 //! Pre-RAM, an assembly hook masks configurable interrupts. Post-RAM, Stage0
-//! performs read-only CPU-context, NVIC and MCU/clock observations. No board
+//! performs read-only CPU-context, NVIC, peripheral/watchdog and MCU/clock observations. No board
 //! clocks, GPIOs, LCD, RF, storage or serial drivers are configured.
 //! This executable must not be flashed until board bring-up and recovery are qualified.
 #![no_std]
