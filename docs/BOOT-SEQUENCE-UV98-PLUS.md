@@ -245,3 +245,61 @@ unveränderten Audit.** Die Rust-Tests bestätigen ausschließlich die Logik
 an künstlichen Zuständen und die mathematische relative Zeigerposition.
 Kein Nachweis von Registerwerten, physischem Resetpfad, MCU-Identität,
 Loader-/Erasegrenzen, Anzeige/RF oder sicherem Anwendungsstart. Keine Flashfreigabe.
+
+### Erster realer lokaler ARM-Link und Vektor-Fund (28.12.2026, 21:54 MEZ)
+
+Quellenbasis `99c6723de364698630e3ec98561a08e77edb5935`: GitHub-Export
+mit 1076 exportierten Blobs (SHA/Modus/Länge bytegenau abgeglichen; 15
+in `.gitattributes` ausdrücklich ausgenommene historische Artefakte/Bilder).
+Offizielle Rust-Archive jeweils gegen die offiziellen SHA256-Dateien geprüft:
+rustc 1.86.0 05f9846f8, Cargo 1.86.0 adf9b6ad1, LLVM 19.1.7,
+x86_64-Host und `thumbv7em-none-eabi`-Ziel-stdlib. Temporäre Toolchain;
+kein COM-Gerät und keine Actions.
+
+- Der erste unveränderte `cargo build --locked -p uv98-stage0 --release
+  --target thumbv7em-none-eabi` scheiterte am veralteten Lock-Eintrag:
+  `uv98-clock-profile` fehlte. Ein alleiniger lokaler Eintrag ermöglichte
+  den ersten ARM-Link. ELF-Layout PASS (SHA256
+  `bb40a504e2f60ead15d94c9925f6c1a7b373d50f501fafa8fc2a46cb7ac98247`).
+  436 Vektorbytes/109 Worte, MSP 0x2000C000, Reset 0x080029B5.
+  Die strengere vollständige Referenzformprüfung schlug fehl.
+- Ursachenanalyse: AT32F423 PAC 0.4.0 liefert nur 93 externe Vektoren
+  und eine abweichende Maske: nichtnullige Referenz-Reserved-Indizes
+  64/107/108, fehlende Referenz-Handler an 59–61, 72–76, 84/85/97
+  sowie fehlender Tabellenrest 109–119. Der verifizierte Artery-SDK-Blob
+  `11ac3ab19606be76143f5a2507c86459c3ac0962` (Commit
+  `535245f3b5155c18a4998cc7b1a33478604828a9`) hat 104 externe Slots;
+  alle 120 Worte und 38 Reserved-Nullpositionen stimmen mit den drei
+  dokumentierten Stock-Referenzformen überein.
+- Stage0 allein verwendet nun den `device`-Modus von Cortex-M-RT und eine
+  eigene, ausschließlich aus der belegten Slot-/Reserved-Maske abgeleitete
+  externe Tabelle. Alle 71 aktiven externen Einträge verweisen auf den
+  vorhandenen terminalen `DefaultHandler`; reservierte Einträge sind 0.
+  Keine funktionalen IRQ-Handler, keine neue Peripherieinitialisierung.
+  PAC-Runtime nur aus Stage0 entfernt, Lock an dessen Abhängigkeiten
+  angepasst. Die übrigen Firmwareprofile/PAC-Verwendungen unverändert.
+  `device.x` prüft nach der Linker-Sektionsdefinition die vollständige
+  Tabellengröße mit ASSERT. Ein absichtlich auf 103 verkürzter lokaler
+  Tabellenversuch scheiterte erwartungsgemäß am Linker; danach Original
+  wiederhergestellt und erfolgreich neu gebaut.
+- Korrigierter Build: `cargo build --locked --offline -p uv98-stage0
+  --release --target thumbv7em-none-eabi`. ELF-Layout PASS und komplette
+  Referenzform PASS inklusive file-backed executable targets; wiederholter
+  Link lieferte denselben SHA256
+  `4c3bb497b2f25e4c6c162b300e8c6c6184489343d20fd14a9a2e9599292053fc`
+  (57992 Byte inkl. Debug-Informationen). Ein bereits vorhandener
+  dead_code-Hinweis für `enabled_channel_mask` bleibt, keine Buildfehler.
+  Die Audit-Bytes wurden nur in Python-RAM aus den verifizierten ELF-Load-
+  Bereichen rekonstruiert, ohne speicherbares Flash-Image zu erzeugen:
+  2204 file-backed Bytes, SHA256
+  `7fee7c3517f3d37a827fb71676514d41277c1c5f1a37dfa150ea570269f90630`,
+  keinerlei Mismatch, 4 Byte statisches RAM. Das ist weder ein
+  vollständiger 251904-Byte-Container noch eine Erase-Grenzenprüfung.
+- Vektortabelle 480 Byte bei 0x08002800; Reset 0x080029E1 ist gültig
+  im verlinkten ausführbaren Bereich, unterscheidet sich aber nach wie vor
+  vom Stock-Reset 0x08002AC1. MSP 0x2000C000; kein erzwungenes Kopieren
+  eines Stock-MSP. `hardware_qualified=false`, `flash_authorized=false`.
+- Regressionen am selben Stand lokal neu ausgeführt: 26/26 Python,
+  5/5 Gate und 19/19 UI/Bridge-Hosttests, insgesamt 50.
+  Kein Gerätetest. Stage0 bleibt reine Beobachtung mit RAM-Status und
+  Idle-Ende, ohne Display/RF/TX; kein freigegebener Test-Flash.

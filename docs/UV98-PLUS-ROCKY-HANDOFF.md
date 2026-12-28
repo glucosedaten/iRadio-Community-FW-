@@ -106,3 +106,20 @@ Quellenstand vor Paket: `540a9cf92fe922938166bfd9764f95995daa2de5`. Diagnostic-B
 - [ ] Individuelle Cartoon-Startgrafik als separater persönlicher Asset-Entwurf erstellt; vor Einbindung Zielauflösung und kompaktes Format passend zur nachgewiesenen Speicherreserve auswählen. Keine privaten Personenfotos, privaten Kanal-/Rufdaten oder persönlichen Grafikdateien im öffentlichen Repository ablegen. Das persönliche Asset bleibt getrennt von einer allgemein nutzbaren Grafik.
 
 Quellenstand vor Paket: `946b18f492e7cc9c7938b3ea28b1e761681ed374`; getesteter Bridge-Blob `28a6d5b574792c0b515f0cb7854a0c5ba0cac0aa`; Display `5cc03918a40a4a202253613e138e71faf0fdc8de`; unveränderte Host-Harness `f130c7031bbf223de1c90cdedf210640a9ecff39`.
+
+## Erster ARM-Link: Interrupttabelle korrigiert (28.12.2026, 21:54 MEZ)
+
+- [x] Lokalen ARM-Stage0-Build ausgeführt; Lock-Eintrag zunächst veraltet.
+  Der erste Link fand einen echten Fehler im Referenzprofil: PAC-Tabelle
+  109 statt 120 Einträge und abweichende reservierte Slots.
+- [x] Stage0-only Vektormaske aus SDK und Stock-Form abgeleitet;
+  vollständiger korrigierter ARM-Link erfolgreich, 480 Vektorbytes,
+  alle 38 Reserved-Nullen und ausführbare Ziele geprüft. Linker lehnt
+  absichtlich falsche Länge ab. 2204 Byte belegte Flash-Loadbereiche,
+  4 Byte statische RAM-Daten; eine bestehende dead_code-Warnung.
+  Alle 50 PC-Regressionsfälle erneut grün. [Details und Hashes](BOOT-SEQUENCE-UV98-PLUS.md#erster-realer-lokaler-arm-link-und-vektor-fund-28122026-2154-mez).
+- [ ] Reset-Adresse weicht weiterhin von der Stock-Beobachtung ab; die
+  tatsächliche Loader-Übergabe, physische Erase-Grenzen, MCU/Board,
+  Watchdog, sichere RF-Ausgangslage sowie beobachtbarer Display-/RX-Start
+  sind nicht nachgewiesen. Keine Flash-Datei erzeugt/freigegeben;
+  keine Hardware-, COM- oder RF-Operation.

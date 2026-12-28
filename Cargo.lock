@@ -3196,10 +3196,10 @@ version = "0.1.0"
 name = "uv98-stage0"
 version = "0.1.0"
 dependencies = [
- "at32f4xx-pac",
  "cortex-m",
  "cortex-m-rt",
  "uv98-calibration",
+ "uv98-clock-profile",
 ]
 
 [[package]]

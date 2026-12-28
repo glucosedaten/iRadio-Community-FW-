@@ -7,7 +7,6 @@
 #![no_std]
 #![no_main]
 
-use at32f4xx_pac as _; // Supply AT32F423 interrupt vectors to cortex-m-rt.
 use core::panic::PanicInfo;
 use core::sync::atomic::{AtomicU32, Ordering};
 use cortex_m_rt::entry;
@@ -18,6 +17,7 @@ mod startup_dma;
 mod startup_gate;
 mod startup_nvic;
 mod startup_peripherals;
+mod stage0_vectors;
 
 use startup_gate::{ClockCheck, ContextCheck, Probe, Status, WatchdogCheck};
 
