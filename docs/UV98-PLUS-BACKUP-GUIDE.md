@@ -9,12 +9,12 @@ MCU-/Bootloader-Readback und keine Anleitung zum Restore.
 Laut [NicSure aktuellem RT-880/UV-98 Release](https://www.patreon.com/nicsure/posts/nicfw880-v5-18-152577670)
 ist Firmware 5.18.07 ein reines Firmware-Update. Zugehörige RMS-Version
 ist [RMS880 5.18.05](https://github.com/nicsure/RMS880/releases/tag/5.18.05).
-[Windows x64-Archiv](https://github.com/nicsure/RMS880/releases/download/5.18.05/win-x64.7z).
+[Windows x64-Archiv](https://github.com/nicsure/RMS880/releases/download/5.18.05/win-x64.7z). Falls ein eingebetteter Browser den Download nicht öffnet, die [separate GitHub-Asset-Liste](https://github.com/nicsure/RMS880/releases/expanded_assets/5.18.05) im normalen Browser öffnen.
 Das Archiv ist laut Release-Metadaten 12190488 Byte, SHA-256
 `e2a346250ee948f272bb28ef7294a546f4feb3fac94c33288a410120754bc4f1`.
 Bei einer älteren installierten NicFW die zugehörige RMS-Version wählen.
 [Versionshinweise](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/RMS-Operation.md).
-Keine Firmware aktualisieren, nur um ein Backup zu erhalten.
+Keine Firmware aktualisieren, nur um ein Backup zu erhalten. Vor späterem Schreiben muss das exakt auf diesem iRadio bereits erfolgreich verwendete Stock-Update separat vorliegen; eine fremde Stock-Referenz und ein Storage-Dump allein beweisen keinen Rückweg. Die Seriennummerngrenze 300 in der RMS-Anleitung betrifft die Modellauswahl früher Radtel-Exemplare, nicht den Nachweis der individuellen iRadio-Boardrevision.
 
 ## Leseschritte
 

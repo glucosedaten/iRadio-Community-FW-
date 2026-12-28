@@ -109,3 +109,6 @@ Reihenfolge: erst stabiler sicherer Start, Display, normale Empfangs-
 und Audioqualität, Bedienung und CTCSS/DCS/Selektivruf; danach mögliche
 Decoder und Vergleich sinnvoller nicFW-Funktionen. Keine Funk- oder
 Hardwareänderung und kein Build Teil dieser Bestandsaufnahme.
+
+
+Ergänzende Zukunftsreferenz: [PocketFox für den Radtel RT-950 Pro](https://github.com/lycanananas/PocketFox-RT950Pro) beschreibt echten FT8-HF-Empfang mit Si4732 auf einer anderen MCU-/Boardplattform (AT32F403A, 240 MHz, 224 KiB SRAM). Der Autor verwendet dort eine modellspezifische Speicheroption; diese ist **für unser AT32F423-Referenzprofil nicht übertragbar**. Keine Option-Bytes oder Schutz-/Speicherkonfiguration für Decoder verändern. Projekt als Empfangsarchitektur-Referenz speichern, keine fremden Firmwaredateien verwenden. Die 48-KiB-SRAM- und Audio-Gates bleiben unverändert.

@@ -188,3 +188,8 @@ in öffentliches Repo aufnehmen.
 
 Keine Änderungen an ausführbarem Firmware-, Flasher- oder RF-Code; kein
 Build, keine Actions, keine Tests, keine Flash-/Backup-Operation.
+
+
+## Ergänzende Evidenz 28.12.2026: Stock-Mute-Code
+
+Das [UV-98 PLUS Herstellerhandbuch, §5.4](https://device.report/m/b783ee82401b17d21c025f1683908bc91b1393fc3d741b3795a5368815d77c8d_optim.pdf#page=15) beschreibt den Menüpunkt Mute Code als Ersatz des normalen DCS durch einen nichtstandardisierten DCS-Code, der laut Handbuch auch erkannt werden kann. Die [Displaylegende](https://device.report/m/b783ee82401b17d21c025f1683908bc91b1393fc3d741b3795a5368815d77c8d_optim.pdf#page=5) unterscheidet MUT von CTC, DCS und ENC. Das stützt die Arbeitshypothese benutzerdefinierter DCS-Rauschsperre, nicht automatisch MDC1200 oder DTMF. Exakte Menübezeichnung/Version sowie gewünschtes Öffnen/Schließen des RX-Audiopfads am vorhandenen Stock-Gerät später bestätigen; dazu keine Betriebsfrequenzen, Rufcodes oder privaten Codeplug-Daten erfragen. Keine Änderung der Priorität: erst sicherer Grundempfang, dann qualifizierter Selektivruf. Kein neuer RF-Code.
