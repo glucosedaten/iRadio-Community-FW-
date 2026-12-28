@@ -101,11 +101,17 @@ mod tests {
 
     #[test]
     fn needle_has_bounded_monotonic_relative_positions() {
-        for floor in [0, 100, RAW_MAX] {
+        for floor in 0..=RAW_MAX {
             let mut previous = 0;
             for raw in 0..=RAW_MAX {
                 let position = receive_needle_position(Some(raw), floor).unwrap();
                 assert!(position >= previous);
+                if raw <= floor + 4 {
+                    assert_eq!(position, 0);
+                }
+                if raw >= floor + 60 {
+                    assert_eq!(position, 255);
+                }
                 previous = position;
             }
         }

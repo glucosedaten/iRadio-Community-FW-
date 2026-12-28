@@ -131,3 +131,5 @@ an Upstream-Assets, an Main oder am älteren Fork. Kein Build gestartet.
 - [ ] Physischer Loader-Vertrag, Pre-init/Runtime-Übergabe, Flash-Löschgrenzen und sichere Statusschnittstelle weiter offen. Keine Hardwarefreigabe. Stage0- und RF-Code unverändert.
 
 - [x] Host-Testnachweis vom 28.12.2026, 19:18: 26/26 synthetische Python-Tests erfolgreich, zusätzlich die echte V1.16-Referenz unverändert mit SHA-256 und Blob-SHA verifiziert. Kein Firmware-Build oder Gerätezugriff. G0/G1/G2 bleiben teilweise/offen.
+
+- [x] 19:48 MEZ: 9/9 isolierte Rust-Hosttests erfolgreich (4 Zeiger, 5 Start-Gate; 262144 Rohwertpaare und 320 Fake-Probe-Kombinationen inklusive vollständigem Abbruch-/Statusprotokoll). [Testnachweis](BOOT-SEQUENCE-UV98-PLUS.md#reine-rust-hosttests-28122026-1948-mez). Keine ARM-Firmware kompiliert. G0/G1/G2 bleiben teilweise/offen.

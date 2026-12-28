@@ -181,6 +181,64 @@ mod tests {
     }
 
     #[test]
+    fn all_probe_combinations_stop_at_the_first_disqualifying_observation() {
+        let contexts = [
+            (ContextCheck::Accepted, None),
+            (ContextCheck::HandlerMode, Some(Status::ContextHandler)),
+            (ContextCheck::UnprivilegedOrPsp, Some(Status::ContextUnprivilegedOrPsp)),
+            (ContextCheck::InterruptsUnmasked, Some(Status::ContextInterruptsUnmasked)),
+        ];
+        let clocks = [
+            (ClockCheck::Stock48, None),
+            (ClockCheck::Runtime150, None),
+            (ClockCheck::UnsupportedMcu, Some(Status::UnsupportedMcu)),
+            (ClockCheck::UnstableRegisters, Some(Status::UnstableClockRegisters)),
+            (ClockCheck::UnknownProfile, Some(Status::UnknownClockProfile)),
+        ];
+        let watchdogs = [
+            (WatchdogCheck::WindowEnabled, Status::WindowWatchdogEnabled),
+            (WatchdogCheck::IndependentBusy, Status::IndependentWatchdogBusy),
+            (WatchdogCheck::IndependentWindowRestricted, Status::IndependentWatchdogWindowRestricted),
+            (WatchdogCheck::ReadableRunningUnknown, Status::ObservationCompleteNotQualified),
+        ];
+        let phases = [
+            Status::CheckingContext, Status::CheckingIdentityAndClock,
+            Status::CheckingInterrupts, Status::CheckingDma, Status::CheckingWatchdogs,
+        ];
+        let calls = ["context", "clock", "irq", "dma", "wdt"];
+        let mut combinations = 0;
+        for (context, context_stop) in contexts {
+            for (clock, clock_stop) in clocks {
+                for irq in [false, true] {
+                    for dma in [false, true] {
+                        for (watchdog, watchdog_stop) in watchdogs {
+                            let stops = [
+                                context_stop, clock_stop,
+                                irq.then_some(Status::InheritedInterrupts),
+                                dma.then_some(Status::InheritedDmaConfiguration),
+                                Some(watchdog_stop),
+                            ];
+                            let (index, expected) = stops.iter().enumerate()
+                                .find_map(|(i, s)| s.map(|status| (i, status)))
+                                .unwrap();
+                            let mut probe = Fake {
+                                context, clock, irq, dma, watchdog,
+                                calls: Vec::new(), status: Vec::new(),
+                            };
+                            probe.check(expected, &calls[..=index]);
+                            let mut expected_log = phases[..=index].to_vec();
+                            expected_log.push(expected);
+                            assert_eq!(probe.status, expected_log);
+                            combinations += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(combinations, 320);
+    }
+
+    #[test]
     fn records_watchdog_limits_without_claiming_qualification() {
         for (watchdog, status) in [
             (WatchdogCheck::WindowEnabled, Status::WindowWatchdogEnabled),

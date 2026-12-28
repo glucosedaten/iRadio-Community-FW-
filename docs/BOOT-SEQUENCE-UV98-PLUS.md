@@ -219,3 +219,29 @@ keine ungültigen Zielbereiche, fehlenden aktiven Vektoren oder nichtnulligen
 reservierten Wörter. Ohne ELF keine Aussage zur tatsächlichen ausführbaren
 Segmentbelegung der Stock-BIN. Hardwarequalifikation/Flashfreigabe bleiben
 false. Keine Firmware kompiliert/erzeugt, keine COM- oder Hardwarekommunikation.
+
+### Reine Rust-Hosttests (28.12.2026, 19:48 MEZ)
+
+Ausgangsstand `4fb8c5cf2137e60718751f06677609901a26630f`, unveränderte
+Git-Blobs `d39fd627a147fa8fdc6564c4f2f19614c0b3cfff` (meter.rs) und
+`2e50b3eb13a3504261cec6348259595774d21b6a` (startup_gate.rs) als isolierte
+Hostdateien bytegenau überprüft. Rust 1.86.0 (05f9846f8, x86_64-unknown-linux-gnu),
+offizielle Rust-Archive und SHA-256 abgeglichen; Compiler und Standardbibliothek
+nur temporär genutzt. Je Datei `rustc --edition=2021 --test <datei> -o <host-test>`,
+danach Hosttest ausgeführt. **8/8 bestanden.** Keine ARM-Crosskompilierung,
+kein Firmware-Build, keine COM-Verbindung, keine RF-/Hardware-Operation.
+
+Anschließend ausschließlich `#[cfg(test)]`-Abschnitte erweitert:
+- `crates/handheld-ui/src/meter.rs` Blob `c33d18233d89c2d3b85d2a63890b8b7db3446ea4`:
+  alle 512 × 512 gültigen Rohwert-/Rauschbodenpaare (262144) als tatsächliche
+  Rust-Ausführung, Monotonie und Sättigung, fehlende/ungültige Messung; 4/4 Tests.
+- `firmware/src/startup_gate.rs` Blob `805cce745a8a1f68f87d21019fdb9d22020b2702`:
+  alle 4 × 5 × 2 × 2 × 4 Eingabekombinationen des Fake-Probe-Modells (320),
+  exakt erwarteter Beobachteraufruf-Präfix, vollständiges Statusprotokoll und
+  erste Abbruchbedingung; 5/5 Tests.
+
+**Erweiterter Stand: 9/9 Host-Rust-Tests; 26/26 Python-Tests zuvor am
+unveränderten Audit.** Die Rust-Tests bestätigen ausschließlich die Logik
+an künstlichen Zuständen und die mathematische relative Zeigerposition.
+Kein Nachweis von Registerwerten, physischem Resetpfad, MCU-Identität,
+Loader-/Erasegrenzen, Anzeige/RF oder sicherem Anwendungsstart. Keine Flashfreigabe.
