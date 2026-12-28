@@ -53,7 +53,7 @@ Kanal-/Rufcodes oder individuelle Kalibrierung öffentlich teilen.
 ## Status
 
 - [x] Passende RMS-Quelle, Leseanleitung und Vergleichsplan zugestellt.
-- [ ] Zwei persönliche Dumps in erwarteter Länge, Prüfsummenvergleich.
+- [x] Zwei eigene Storage-Dumps aus normal gestartetem NicFW mit RMS880 5.18.05 und iRadio-Profil gelesen; Besitzer bestätigt, dass dies nicht im Recovery funktioniert. Privates Foto 28.12.2026 zeigt beide als 4,00 MB und gleiche SHA-256 im lokalen PowerShell-Vergleich. Exakte Bytezahl zunächst nur gerundet angezeigt; separater Längenvergleich empfohlen. Keine privaten Hashes, Dateipfade oder Inhalte veröffentlicht.
 - [ ] Zusätzliche Codeplug-/Kalibrierungs-/Power-Exporte und zweite Kopie.
 - [ ] Interne MCU-/Bootloader-/USD-Abdeckung und Loadergrenzen separat
   nachweisen. Kein automatischer Restore-Test.
