@@ -111,7 +111,7 @@ risikoarme Belege identifizieren. G2–G5 bleiben gesperrt bis dahin.
 - [x] Aktuellen Dev-Head, Lizenz, vorhandene Dokumente und Stage0-/Hostpfad geprüft.
 - [x] Upstream und RMS-Modellwahl als getrennte Evidenz verifiziert.
 - [x] Offline-Audit-Quellcode mit synthetischen Testfällen vorbereitet.
-- [ ] Hosttests erst nach Freigabe durchführen und Ergebnisse protokollieren.
+- [x] Lokale Python-Hosttests ausgeführt: 26/26 und echte Stock-Referenzform bestanden; [Testnachweis](BOOT-SEQUENCE-UV98-PLUS.md). Rust-/ELF-Build und physische Prüfungen bleiben offen.
 - [ ] G0/G1 schließen, danach minimalen Stage0 mit tatsächlichem
   Diagnose-/Statusausgang spezifizieren und statisch prüfen.
 - [ ] Erst sichere Hardwarequalifikation, danach Empfang; TX separat.
@@ -129,3 +129,5 @@ an Upstream-Assets, an Main oder am älteren Fork. Kein Build gestartet.
 - [x] Drei Stock-Referenzen mit exakt 120 AT32F423-Vektorwörtern und identischem Reset, aber unterschiedlichen MSP-Werten überprüft. Siehe [Speicherlandkarte §18](MEMORY-AND-BOOT-MAP-UV98-PLUS.md#18-statische-dreifachprüfung-der-startvektoren-28122026).
 - [x] Offline-Audit um Kandidaten-Vektorform und ELF-Handler-Zielprüfung ergänzt; Referenz-BIN ohne ELF ausdrücklich nur Form/Adressbereich. Synthetische Tests vorbereitet, nicht ausgeführt.
 - [ ] Physischer Loader-Vertrag, Pre-init/Runtime-Übergabe, Flash-Löschgrenzen und sichere Statusschnittstelle weiter offen. Keine Hardwarefreigabe. Stage0- und RF-Code unverändert.
+
+- [x] Host-Testnachweis vom 28.12.2026, 19:18: 26/26 synthetische Python-Tests erfolgreich, zusätzlich die echte V1.16-Referenz unverändert mit SHA-256 und Blob-SHA verifiziert. Kein Firmware-Build oder Gerätezugriff. G0/G1/G2 bleiben teilweise/offen.

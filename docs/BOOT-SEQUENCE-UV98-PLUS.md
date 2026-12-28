@@ -194,3 +194,28 @@ Fehler werden ausdrücklich gemeldet; der frühere Exitcode bezieht sich
 weiterhin nur auf ELF-/BIN-Loadbytegleichheit. Keine automatische
 Flashfreigabe. Vier zusätzliche synthetische Hosttestfälle wurden vorbereitet,
 aber nicht ausgeführt. G0/G1/G2 bleiben offen; kein Build gestartet.
+
+### Host-Testnachweis (28.12.2026, 19:18 MEZ)
+
+Getesteter Dev-Stand: `8dd2ccc1a1cb6642e8e40d17e30bf1365dfd0fc7`.
+Die vier Python-Dateien aus diesem Commit wurden vor dem Test mit ihrer
+Git-Blob-SHA bytegenau abgeglichen:
+
+| Datei | Blob-SHA |
+|---|---|
+| tools/check_elf.py | `a572dd93f5f06bd1711a4bdd1a4924e6e44e3fee` |
+| tools/test_check_elf.py | `7f93aaa7f9171eb6680f548f6b3deb6813c4ed12` |
+| tools/audit_uv98_image.py | `0a46b201d42211a87618ac0b507e0fc4ffb5600d` |
+| tools/test_audit_uv98_image.py | `03092353fae79ed3000260a183263bc6e2667940` |
+
+Python 3.12.16; aus isolierter Kopie:
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_check_elf test_audit_uv98_image`.
+**26/26 bestanden** (17 Layout-, 5 Image-Audit-, 4 Vektor-Fälle).
+Zusätzlich die separate NicSure V1.16-BIN (251904 Byte, SHA-256
+`eaef215cc7084dcd94281bbffb7ab6e2dd1e79ce135f01c90e3dbc691dd16bfc`,
+Git-Blob `04e7f868beaa93a7ccfd196caa7c00017dcc938d`) als Referenz gelesen.
+Vollständige Formprüfung: 480 Byte, MSP 0x200099C8, Reset 0x08002AC1,
+keine ungültigen Zielbereiche, fehlenden aktiven Vektoren oder nichtnulligen
+reservierten Wörter. Ohne ELF keine Aussage zur tatsächlichen ausführbaren
+Segmentbelegung der Stock-BIN. Hardwarequalifikation/Flashfreigabe bleiben
+false. Keine Firmware kompiliert/erzeugt, keine COM- oder Hardwarekommunikation.
