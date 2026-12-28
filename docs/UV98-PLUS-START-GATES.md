@@ -25,7 +25,7 @@ MIT gilt für die Originalteile; GPL-Referenz, Fonts und Abhängigkeiten behalte
 ihre eigenen Lizenzen. Keine fremden Firmwarebytes oder lizenzunklaren Fagci-
 Quellen übernommen. Keine privaten Gerätekennzeichen oder Backups neu veröffentlicht.
 
-## 2. Statische Startprüfung
+## 2. Statische Startprüfung des ursprünglichen Stage0 (Vorbereitung)
 
 `firmware/` ist der kleine Stage0, nicht `firmware-diagnostic/` (umfangreicher
 experimenteller Upstream-Code mit unter anderem TX-Features). Stage0 maskiert
@@ -52,8 +52,7 @@ und Taktzustand, bevor er in WFI wartet. Relevante Einschränkungen:
   Ausführung abgeglichen werden. `check_elf.py` unterscheidet diese Profile
   bereits und liefert lediglich einen Strukturcheck.
 
-Diese Untersuchung ändert **keine** Startup-, Register-, Speicher-, Takt-,
-RF- oder TX-Routine. Ein neuer BIN-Export wäre verfrüht.
+Diese ursprüngliche Untersuchung änderte keine Startup-, Register-, Speicher-, Takt-, RF- oder TX-Routine. Danach wurde die reine Beobachtungsreihenfolge in Stage0 im Quellcode abgesichert (siehe [Bootfolge](BOOT-SEQUENCE-UV98-PLUS.md#stage0-observation-gate-28122026)). Die tatsächliche Hardwarefreigabe bleibt offen. Ein neuer BIN-Export wäre verfrüht.
 
 ## 3. Konkretes Vorbereitungspaket (hostseitig)
 

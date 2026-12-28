@@ -79,7 +79,13 @@ unsafe fn read32(address: usize) -> u32 {
 /// MCU/board compatibility is not established by this observer.
 pub unsafe fn observe() -> Snapshot {
     let apb1en = unsafe { read32(CRM_APB1EN) };
-    let wwdt_ctrl = unsafe { read32(WWDT_CTRL) };
+    let window_wdt_clock_enabled = apb1en & WWDT_CLOCK_ENABLE != 0;
+    // Do not access the clock-gated window watchdog registers.
+    let wwdt_ctrl = if window_wdt_clock_enabled {
+        unsafe { read32(WWDT_CTRL) }
+    } else {
+        0
+    };
     Snapshot {
         ahben1: unsafe { read32(CRM_AHBEN1) },
         ahben2: unsafe { read32(CRM_AHBEN2) },
@@ -88,7 +94,7 @@ pub unsafe fn observe() -> Snapshot {
         independent_wdt_divider: unsafe { read32(WDT_DIV) },
         independent_wdt_reload: unsafe { read32(WDT_RELOAD) },
         independent_wdt_window: unsafe { read32(WDT_WINDOW) },
-        window_wdt_clock_enabled: apb1en & WWDT_CLOCK_ENABLE != 0,
+        window_wdt_clock_enabled,
         window_wdt_enabled: wwdt_ctrl & WWDT_ENABLE != 0,
     }
 }

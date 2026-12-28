@@ -35,10 +35,15 @@ Das dokumentierte Anwendungsfenster der verwandten RT-880- und UV-98-Referenzbil
 Der RT-860 hat eine technisch interessante [C-Alpha-Referenz](https://github.com/fagci/rt860-fw) mit getrennten Start-/LCD-/Empfangsdemos und dokumentierten Hardware-/Recovery-Befunden. Die Referenz nennt PY32F040, 120 KiB Anwendungsspeicher, 16 KiB SRAM und ein 128×64-Monochromdisplay. Die UV-98-/RT-880-Rust-Referenz hat größere Ressourcen (246 KiB App-Flash, 48 KiB RAM im verwandten AT32F423-Profil) und erlaubt damit eher die vorgesehene Farbdarstellung. Die genauen Modell-/Platinenrevisionen müssen in beiden Fällen überprüft werden. Im RT-860-Referenzbaum wurde keine ausreichende Lizenz zur Quellcodeübernahme festgestellt; kein Fork, keine Portierung, kein Build dieses Projekts im aktuellen Auftrag.
 
 ## Nächster Schritt
-- [x] [Kompatibilitätsmatrix, Stage0-Prüfung und nur lesendes Offline-Audit](UV98-PLUS-START-GATES.md) vorbereitet. Bestehende Startbasis unverändert; echte Gate-/Host-/Geräteprüfungen bleiben offen.
+- [x] [Kompatibilitätsmatrix, Stage0-Prüfung und nur lesendes Offline-Audit](UV98-PLUS-START-GATES.md) vorbereitet. Zuerst nur Bestandsaufnahme; danach Stage0-Beobachtungsreihenfolge im Quellcode abgesichert. Echte Gate-/Host-/Geräteprüfungen bleiben offen.
 - [ ] Benutzer beim nächsten geeigneten Gerätetest nur nach den konkret benötigten, nicht sensitiven Hardwareinformationen fragen. Erst danach weitere Häkchen setzen.
 
 
 ## Ergänzungen 28.12.2026 nach der Bestandsaufnahme
 - [x] [FlasherX-Byteprüfung und vorhandene CPS-Sicherheitsbausteine](UV98-PLUS-FLASHER-AUDIT.md) statisch dokumentiert. Geprüfter iRadio-Paketmodus, Adressfeld-Wiederholung, kein physischer Readback belegt. Eigene Flasher-Erweiterung vorerst Idee; zuerst verlässliche eigene Sicherung, kein blindes Schreiben.
 - [ ] CTCSS, normal/invers DCS und vom Besitzer als „Motorola-Mute-Code“ bezeichnete Funktion später priorisieren. Exakte Menüfunktion und Empfangsverhalten separat klären; vorhandener MDC1200-PTT-ID-Decoder ist nicht automatisch Mute-Code. Keine echten betrieblichen Ruf-/Kanaldaten veröffentlichen. Erst nach stabilem sicheren Start und Empfang.
+
+## Erstes Entwicklungsarbeitspaket 28.12.2026
+- [x] Stage0-Gate: CPU-Kontext und MCU-/Taktprüfung vor späteren MMIO-Beobachtungen, geordnete Abbruchpfade, Statuswort im Anwendungs-RAM. Siehe [Bootfolge](BOOT-SEQUENCE-UV98-PLUS.md); Quellcode vorbereitet, noch nicht kompiliert.
+- [x] [GPIO-/Baugruppenmatrix](UV98-PLUS-PIN-MATRIX.md) aus mehreren Quellen abgeglichen. PB9-Reset-Konflikt und SPI3/SPI1-Profile getrennt; keine GPIO-/RF-Konfiguration vorgenommen.
+- [ ] Neue Zukunftsideen CW/Morse und experimenteller FT8-Empfang; Audio-, RAM-/CPU- und Zeitpfad erst nach stabilem Grundempfang prüfen. Kein Decoder in diesem Paket.

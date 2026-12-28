@@ -79,6 +79,30 @@ The MCU IDs/register addresses and clock profiles derive from related AT32F423
 research and still require confirmation against this exact radio. A matching
 register snapshot is not a physical clock measurement or proof of PCB identity.
 
+### Stage0 observation gate (28.12.2026)
+
+The post-RAM entry now enforces the order implemented in
+`firmware/src/startup_gate.rs`: CPU context → existing MCU/clock
+observation → architectural interrupt inventory → DMA enable inventory →
+watchdog inventory. Each mismatch returns immediately without calling a
+later observer. PID, series and flash-size checks short-circuit in that
+order. WWDT_CTRL is read only if its existing clock gate is enabled.
+No register addresses, pre-RAM assembly, linker layout or clock/pin/
+RF/storage writes were added or changed. Every terminal path goes to
+the existing idle loop. The running independent watchdog remains unknown,
+and inherited NMI/fault/DMA or RF state cannot be ruled out by software.
+This is not a hardware-safe takeover or flash candidate.
+
+A single named ordinary-RAM status word `UV98_STAGE0_STATUS` records the
+current phase and terminal observation (lower 16 bits, enum `Status`).
+Bits 16..23 are clock classification (0=unknown,1=stock48,2=runtime150).
+It is not persistent, no GPIO/UART/LCD output is configured, and the RAM
+symbol has not yet been linked or observed. Final code 17 means the
+bounded observations completed, **not** hardware qualification.
+A fault/reset may prevent the last record from being written.
+The pure gate has fake-probe test cases for ordering and early rejection;
+no host test, compilation or hardware test has been executed.
+
 ## Non-negotiable flash, data and recovery preservation rules
 
 The owner has verified on this UV-98 Plus that switching between stock firmware

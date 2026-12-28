@@ -46,12 +46,15 @@ unsafe fn read16(address: usize) -> u16 {
 pub unsafe fn read_profile() -> Observation {
     // SAFETY: covered by this function's target/MMIO contract.
     let pid = unsafe { read32(PID) };
+    if !matches!(pid, 0x700a_3243 | 0x700a_3246) {
+        return Observation::UnsupportedMcu;
+    }
     let series = unsafe { read32(SERIES_REVISION) };
+    if series & 0xff07 != 0x1200 {
+        return Observation::UnsupportedMcu;
+    }
     let flash_kib = unsafe { read16(FLASH_SIZE) };
-    if !matches!(pid, 0x700a_3243 | 0x700a_3246)
-        || series & 0xff07 != 0x1200
-        || flash_kib != 256
-    {
+    if flash_kib != 256 {
         return Observation::UnsupportedMcu;
     }
 
