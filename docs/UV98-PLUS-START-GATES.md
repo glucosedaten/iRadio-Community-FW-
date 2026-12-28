@@ -90,7 +90,7 @@ Kompilier-, CI-, Flash- oder Hardwarelauf gestartet; Ergebnisse offen.
 
 | Gate | Erforderliche Evidenz | Stand |
 |---|---|---|
-| G0 Modell/Board | Exaktes non-sensitives Modell-/Revisionsmerkmal oder zugängliche Herstellerangabe, Chip/Flash-Identität belegt; Seriennummer privat | offen |
+| G0 Modell/Board | Exaktes non-sensitives Modell-/Revisionsmerkmal oder zugängliche Herstellerangabe, Chip/Flash-Identität belegt; Seriennummer privat | teilweise: Typenschildfoto privat visuell bestätigt, Modell und Seriennummernklasse stimmen; PCB-/MCU/Flash-Revision offen |
 | G1 Wiederherstellung | Vorhandene bekannte funktionsfähige Stock-/nicFW-Version + passendes Modellprofil/Versionsstand; eigenes Storage-Backup, Integrität und Abdeckung separat; reale Loader- und Erasegrenzen inklusive unbekannter Herstellerbereiche geklärt | teilweise: Stock/nicFW-Wechsel mehrfach erfolgreich laut Besitzer; persönliche Sicherung und genaue Grenzen offen |
 | G2 Minimalstart | Sicherer Loader-Vertrag; zulässige RAM-/Flash-Nutzung; CPU/MCU-Identität als wirkliche Gate-Bedingung; dokumentierter harmloser Statusausgang; kein TX, keine persistente Initialisierung | offen |
 | G3 Anzeige | Panel/Ansteuerung belegt; kleine lesbare UI ohne unbelegte Messwerte; Renderer erst auf bestätigte Geometrie/Farbtiefe zuschneiden | offen |
