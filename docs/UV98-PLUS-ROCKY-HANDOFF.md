@@ -37,3 +37,8 @@ Der RT-860 hat eine technisch interessante [C-Alpha-Referenz](https://github.com
 ## Nächster Schritt
 - [x] [Kompatibilitätsmatrix, Stage0-Prüfung und nur lesendes Offline-Audit](UV98-PLUS-START-GATES.md) vorbereitet. Bestehende Startbasis unverändert; echte Gate-/Host-/Geräteprüfungen bleiben offen.
 - [ ] Benutzer beim nächsten geeigneten Gerätetest nur nach den konkret benötigten, nicht sensitiven Hardwareinformationen fragen. Erst danach weitere Häkchen setzen.
+
+
+## Ergänzungen 28.12.2026 nach der Bestandsaufnahme
+- [x] [FlasherX-Byteprüfung und vorhandene CPS-Sicherheitsbausteine](UV98-PLUS-FLASHER-AUDIT.md) statisch dokumentiert. Geprüfter iRadio-Paketmodus, Adressfeld-Wiederholung, kein physischer Readback belegt. Eigene Flasher-Erweiterung vorerst Idee; zuerst verlässliche eigene Sicherung, kein blindes Schreiben.
+- [ ] CTCSS, normal/invers DCS und vom Besitzer als „Motorola-Mute-Code“ bezeichnete Funktion später priorisieren. Exakte Menüfunktion und Empfangsverhalten separat klären; vorhandener MDC1200-PTT-ID-Decoder ist nicht automatisch Mute-Code. Keine echten betrieblichen Ruf-/Kanaldaten veröffentlichen. Erst nach stabilem sicheren Start und Empfang.
