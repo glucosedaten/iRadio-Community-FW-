@@ -14,7 +14,7 @@ ein Forschungsprofil, nicht die tatsächlichen Schreibgrenzen des Besitzergerät
 | MCU | [Artery AT32F423 Datenblatt](https://www.arterychip.com/download/DS/DS_AT32F423_V2.02_EN.pdf), [Referenzhandbuch](https://www.arterychip.com/download/RM/RM_AT32F423_EN_V2.03.pdf) | Cortex-M4F, bis 256 KiB Flash, 48 KiB SRAM, 20 KiB separate Bootmemory. Varianten mit 64/128 KiB existieren; konkreter Chip unbestätigt. |
 | Anwendungsabbild | RT-880 V1.16-Referenz-BIN 251904 Byte und verwandte RT880/UV98 HEX-Records, [frühere Analyse](MEMORY-AND-BOOT-MAP-UV98-PLUS.md) | Forschungsbasis 0x08002800, Ende exklusiv 0x08040000. Linker-, Paket-, Nutzdaten- und physische Erase-Grenzen separat behandeln. |
 | Bootloader/Recovery | PTT-Einstieg und Rückkehr Stock/nicFW vom Besitzer beobachtet | Praktischer Recovery-Einstieg bekannt. Der absolute Zieladressbereich des Loaders und vollständiges internes Backup sind nicht nachgewiesen. |
-| Speicher/Settings | Vorhandenes dokumentiertes 4-MiB-Storage-Backup; Besitzer beobachtete getrennt erhaltene Stock/nicFW-Einstellungen | Guter Ausgangspunkt für externe Daten, kein nachgewiesenes internes MCU-/Loader-/USD-Backup. Keine Daten- oder Kalibrierungsschreibvorgänge. |
+| Speicher/Settings | Besitzer bestätigte wiederholte erfolgreiche Wechsel mit erhaltenen Kanälen, Settings und Bootlogo. Dokumentiertes 4-MiB-Storage-Image hat denselben Dateinamen wie das [modellbezogene Referenzbackup von NicSure](https://www.patreon.com/nicsure/posts/rt-880-g-uv98-rt-141763099). | Gute praktische Recovery-Evidenz für bisherige Images. Fremdgeräte-Referenz ist keine individuelle Sicherung der eigenen Einstellungen/Kalibrierung und kein MCU-/Loader-/USD-Backup. |
 | Hinterer Programmspeicher | [NicSure Fehlerbericht](https://www.patreon.com/nicsure/posts/rms-firmware-173380427) über überlappende Hersteller-/Kanaldaten und separaten Flasherfehler | Bericht betrifft RT-950-Pro-Kontext: Warnsignal, **nicht** Adressnachweis für UV-98 Plus. Kein unbekannter Bereich darf als frei vorausgesetzt werden. |
 | Anzeige | `crates/display/src/lib.rs`: RGB565, 320×240 bzw. 240×320 logisch | Aus verwandtem Profil abgeleitet. Controller, Orientierung, Backlight-/Reset-Polarität und tatsächliche Panelgröße am Ziel offen. |
 | Empfang | Rust-Module RF-Bus, RF-AT32, RF-Sequenz, SI4732; related RT-880 Hardwareberichte in `FEATURES-NEXT-RU.txt` | Vorarbeit umfangreich; keine qualifizierte A-/B-Empfangs- oder SI4732-Verbindung am Besitzergerät. Kein Dual-RX versprechen. |
@@ -91,15 +91,19 @@ Kompilier-, CI-, Flash- oder Hardwarelauf gestartet; Ergebnisse offen.
 | Gate | Erforderliche Evidenz | Stand |
 |---|---|---|
 | G0 Modell/Board | Exaktes non-sensitives Modell-/Revisionsmerkmal oder zugängliche Herstellerangabe, Chip/Flash-Identität belegt; Seriennummer privat | offen |
-| G1 Wiederherstellung | Vorhandene bekannte funktionsfähige Stock-/nicFW-Version + passendes Modellprofil/Versionsstand; Backup-Integrität und Abdeckung separat; reale Loader- und Erasegrenzen inklusive unbekannter Herstellerbereiche geklärt | offen |
+| G1 Wiederherstellung | Vorhandene bekannte funktionsfähige Stock-/nicFW-Version + passendes Modellprofil/Versionsstand; eigenes Storage-Backup, Integrität und Abdeckung separat; reale Loader- und Erasegrenzen inklusive unbekannter Herstellerbereiche geklärt | teilweise: Stock/nicFW-Wechsel mehrfach erfolgreich laut Besitzer; persönliche Sicherung und genaue Grenzen offen |
 | G2 Minimalstart | Sicherer Loader-Vertrag; zulässige RAM-/Flash-Nutzung; CPU/MCU-Identität als wirkliche Gate-Bedingung; dokumentierter harmloser Statusausgang; kein TX, keine persistente Initialisierung | offen |
 | G3 Anzeige | Panel/Ansteuerung belegt; kleine lesbare UI ohne unbelegte Messwerte; Renderer erst auf bestätigte Geometrie/Farbtiefe zuschneiden | offen |
 | G4 Empfang | A-RF-Pfad, Audio, Versorgung und Kalibrierung qualifiziert; Frequenz vom Besitzer bestimmt, echter Empfang per zweitem Funkgerät; RAM-only Einstellungen | offen |
 | G5 spätere Sendefunktion | Ausschließlich nach eigener RF-/PA-/Kalibrier-/Rechts- und Hardwarefreigabe; kein Teil dieses Pakets | gesperrt |
 
-Sobald der Besitzer Zeit hat, zuerst die aktuell installierte Stock/nicFW-
-Versionsangabe, Modellbezeichnung und verfügbare Original-Backup-Kategorie
-abgleichen. Nicht sofort öffnen oder flashen. Falls für G0/G1 externe
+Am 28.12. bestätigt: Stock- und nicFW-Dateien sowie ein heruntergeladenes
+Notfall-Storage-Image liegen vor. Der Besitzer hat kein eigenes vollständiges
+Storage-Image erstellt. Vor einem eigenen Flash empfiehlt sich daher eine
+separate lesende Sicherung seines aktuellen Geräts und seiner Kalibrierung,
+sofern der dokumentierte RMS-Lesepfad am Gerät verfügbar ist. Dateinamen und
+Versionsstand der bisherigen funktionierenden Update-Dateien abgleichen.
+Nicht sofort öffnen oder flashen. Falls für G0/G1 externe
 Messungen oder Herstellerinformationen notwendig sind, zunächst konkrete
 risikoarme Belege identifizieren. G2–G5 bleiben gesperrt bis dahin.
 

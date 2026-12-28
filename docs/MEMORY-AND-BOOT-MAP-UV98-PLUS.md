@@ -391,3 +391,10 @@ Bis zur vollständigen Kartierung gilt:
 6. Die fehlerhafte RMS-Flashing-Funktion wird nicht als Referenz für unser eigenes Flashverfahren verwendet.
 
 **Sicherheitsstatus:** Reine Quellcode-/Dokumentationsrecherche. Keine Übernahme von NicSure-Code, keine Änderung an Flash- oder Linkergrenzen, kein Build, keine GitHub Actions, kein Flashen und kein Schreibtest.
+
+
+## 17. Präzisierung der Backup-Herkunft (28.12.2026)
+
+Der Besitzer bestätigt wiederholt erfolgreiches Flashen zwischen vorhandener Stock- und nicFW-Firmware; eigene Kanäle, Einstellungen und Bootlogo bleiben beim Wechsel erhalten. Die als Notfallreserve gesicherte Storage-Datei wurde nach aktueller Aussage heruntergeladen, nicht selbst aus dem Gerät gelesen. NicSure stellt unter https://www.patreon.com/nicsure/posts/rt-880-g-uv98-rt-141763099 getrennte, von seinen eigenen Neugeräten erstellte Storage-Images bereit, darunter exakt den Dateinamen des in Abschnitt 14 analysierten UV-98-Plus-Images. Die Übereinstimmung des Namens stützt die Herkunft; ohne erneuten Hashabgleich keine Behauptung bytegenauer Identität. Die früher in Abschnitt 14 protokollierte Dateigröße und Prüfsumme bleiben unverändert gültig.
+
+Die fremde Modellreferenz ist kein individuelles Backup des Besitzergeräts. Sie kann weder persönliche Kanäle noch individuelle Kalibrierwerte garantieren. Ein eigener lesender Backup-Vorgang (Storage und separate Kalibrierungs-/Konfigurationsdaten, soweit das unterstützte Werkzeug sie zuverlässig exportiert) und seine lokale Integritätsprüfung bleiben vor dem Custom-Flash erforderlich. Keine Verwendung der Referenz zum Überschreiben des eigenen Storage im aktuellen Arbeitsschritt. Die beobachtete Datenerhaltung durch bekannte Firmware-Updates belegt nicht die absolute Löschgrenze eines neuen Images. Kein Build, Flash, Hardwarezugriff oder Restore durchgeführt.
