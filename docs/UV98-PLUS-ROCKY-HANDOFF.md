@@ -158,3 +158,23 @@ Quellenbasis `569aecfc3a2392cccf2289a412721dbc1734ccaa`; 1077 exportierte Git-Bl
   physische Board-Kompatibilität/PA-Off, vollständiger sicherer Update-
   Container und Rückkehrschritte sind noch getrennt zu klären. Der
   erstmalige Geräte-Flash bleibt eine eigene, benutzerseitige Entscheidung.
+
+## Offline-Flash-Verpackung und Stock-Rückweg (28.12.2026, 23:07 MEZ)
+
+- [x] Erneuter lokaler ARM-Link; 24356-Byte modellierte Loadspanne
+  mit derselben SHA-256 wie zuvor. Die historisch erfolgreiche
+  Wiederherstellung einer anderen UV98-Plus-Station verwendete genau
+  die separat öffentlich verfügbare Stock-V1.16-BIN (SHA
+  `eaef215cc7084dcd94281bbffb7ab6e2dd1e79ce135f01c90e3dbc691dd16bfc`).
+  Kein neuer Zielgerätetest.
+- [x] Neue read-only Paketprüfung mit 35/35 Pythonfällen (5 neue).
+  246-KiB-Vollmodell würde 227772 unverlinkte Bytes FF füllen;
+  225128 davon sind in der Stock-Referenz nicht FF, die 4 KiB
+  Journal-Reserve würden ebenfalls überdeckt. 24-Blöcke-Kurzmodell
+  wird vom festformatigen CPS nicht akzeptiert. Keine Aussage über
+  physische Erase-Grenzen oder Daten des konkreten Geräts.
+- [ ] Nächster Schritt am verfügbaren Zielgerät: lokale Original-BIN
+  anhand Länge/Hash und geeigneten Rückweg bestätigen, konkrete
+  Hardware-/Loader-Schranken klären und gemeinsamen experimentellen
+  ersten Versuch entscheiden. [Vollständiger Prüfbericht und Checkliste](UV98-PLUS-FIRST-FLASH-PREFLIGHT.md).
+  Kein Flash-Image erstellt oder freigegeben.
