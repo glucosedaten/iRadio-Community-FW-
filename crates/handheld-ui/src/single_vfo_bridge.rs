@@ -107,6 +107,59 @@ pub fn write_rows<B: DisplayBus, D: Delay>(
     display.finish_pixels().map_err(Error::Display)
 }
 
+/// A complete *first* screen, before any receive evidence exists. The series
+/// owns one display borrow and its explicit color order so chunks cannot
+/// accidentally switch displays or mix panel profiles. Its constructor never
+/// touches the bus. The caller must qualify and initialize the display first.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FirstFrameProgress {
+    Drawing { completed_rows: u16 },
+    Complete,
+    Failed,
+}
+
+pub struct FirstFrame<'a, B: DisplayBus, D: Delay> {
+    display: &'a mut Display<B, D>,
+    order: PanelWords,
+    progress: FirstFrameProgress,
+}
+
+impl<'a, B: DisplayBus, D: Delay> FirstFrame<'a, B, D> {
+    pub fn new(display: &'a mut Display<B, D>, order: PanelWords) -> Self {
+        Self { display, order, progress: FirstFrameProgress::Drawing { completed_rows: 0 } }
+    }
+
+    pub const fn progress(&self) -> FirstFrameProgress {
+        self.progress
+    }
+
+    /// Write at most MAX_ROWS_PER_CALL rows, then give control back to the
+    /// caller. No I/O follows completion or failure. A failed transfer never
+    /// resumes from the middle: a new attempt requires explicit caller action.
+    /// Complete describes logical stream completion, not a physical LCD test.
+    pub fn step(&mut self) -> Result<FirstFrameProgress, Error<B::Error>> {
+        let FirstFrameProgress::Drawing { completed_rows } = self.progress else {
+            return Ok(self.progress);
+        };
+        let end = (completed_rows + MAX_ROWS_PER_CALL).min(HEIGHT as u16);
+        match write_rows(self.display, View::preview(), completed_rows, end, self.order) {
+            Ok(()) => {
+                self.progress = if end == HEIGHT as u16 {
+                    FirstFrameProgress::Complete
+                } else {
+                    FirstFrameProgress::Drawing { completed_rows: end }
+                };
+                Ok(self.progress)
+            }
+            Err(error) => {
+                self.progress = FirstFrameProgress::Failed;
+                Err(error)
+            }
+        }
+    }
+}
+
+
 #[cfg(test)]
 mod tests {
     extern crate std;
@@ -258,5 +311,76 @@ mod tests {
         assert_eq!(bus.pixels.len(),WIDTH);
         assert_eq!(bus.resets,3); // Initialization only, no automatic recovery.
         assert_eq!(bus.flushes,0);
+    }
+
+    #[test]
+    fn first_frame_streams_every_pending_pixel_once_in_bounded_steps() {
+        let mut p = Display::new_portrait(Bus::default(), NoDelay);
+        p.initialize().unwrap(); // Mock bus only.
+        let mut first = FirstFrame::new(&mut p, PanelWords::Bgr565);
+        assert_eq!(first.progress(),FirstFrameProgress::Drawing { completed_rows:0 });
+        for i in 1..=40 {
+            let expected = if i==40 { FirstFrameProgress::Complete } else {
+                FirstFrameProgress::Drawing { completed_rows:i*8 }
+            };
+            assert_eq!(first.step(),Ok(expected));
+            assert_eq!(first.progress(),expected);
+        }
+        // Terminal success performs no additional transfers.
+        for _ in 0..3 {
+            assert_eq!(first.step(),Ok(FirstFrameProgress::Complete));
+        }
+        let (bus,_) = p.into_parts();
+        assert_eq!(bus.rows,HEIGHT);
+        assert_eq!(bus.flushes,40);
+        assert_eq!(bus.resets,3);
+        assert_eq!(bus.pixels.len(),WIDTH*HEIGHT);
+        let mut row = [0;WIDTH];
+        let pending = View::preview();
+        assert_eq!(pending.rx_status(),RxStatus::Pending);
+        assert_eq!(pending.needle(),None);
+        for y in 0..HEIGHT {
+            assert!(paint_row(pending,y,&mut row));
+            assert!(bus.pixels[y*WIDTH..(y+1)*WIDTH].iter().zip(row)
+                .all(|(&actual,logical)|actual==panel_word(logical,PanelWords::Bgr565)));
+        }
+    }
+
+    #[test]
+    fn first_frame_failure_stops_permanently_without_reinit_or_retry() {
+        let mut p=Display::new_portrait(Bus { fail_row:Some(17),..Bus::default() },NoDelay);
+        p.initialize().unwrap();
+        let mut first=FirstFrame::new(&mut p,PanelWords::Rgb565);
+        assert_eq!(first.step(),Ok(FirstFrameProgress::Drawing {completed_rows:8}));
+        assert_eq!(first.step(),Ok(FirstFrameProgress::Drawing {completed_rows:16}));
+        assert_eq!(first.step(),Err(Error::Display(uv98_display::Error::Bus(7))));
+        assert_eq!(first.progress(),FirstFrameProgress::Failed);
+        for _ in 0..3 { assert_eq!(first.step(),Ok(FirstFrameProgress::Failed)); }
+        assert!(!p.is_initialized());
+        let (bus,_) = p.into_parts();
+        assert_eq!(bus.rows,17);
+        assert_eq!(bus.pixels.len(),16*WIDTH);
+        assert_eq!(bus.flushes,2);
+        assert_eq!(bus.resets,3);
+    }
+
+    #[test]
+    fn first_frame_unqualified_display_rejects_without_bus_io() {
+        let mut p=Display::new_portrait(Bus::default(),NoDelay);
+        let mut first=FirstFrame::new(&mut p,PanelWords::Rgb565);
+        assert_eq!(first.step(),Err(Error::Display(uv98_display::Error::NotInitialized)));
+        assert_eq!(first.step(),Ok(FirstFrameProgress::Failed));
+        let (bus,_) = p.into_parts();
+        assert_eq!(bus.resets,0);
+        assert_eq!(bus.rows,0);
+        assert_eq!(bus.flushes,0);
+        assert!(bus.commands.is_empty());
+        let mut p=Display::new(Bus::default(),NoDelay);
+        let mut first=FirstFrame::new(&mut p,PanelWords::Rgb565);
+        assert_eq!(first.step(),Err(Error::WrongDimensions));
+        assert_eq!(first.step(),Ok(FirstFrameProgress::Failed));
+        let (bus,_) = p.into_parts();
+        assert!(bus.commands.is_empty());
+        assert_eq!(bus.rows,0);
     }
 }
