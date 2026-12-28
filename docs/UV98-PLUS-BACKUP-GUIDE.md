@@ -82,3 +82,8 @@ Gleichheit mit dem UV98plus-EXE-Payload oder erfolgreiche Rückkehr auf
 konkreter Zielhardware nachgewiesen. Der Quarantänebefund bleibt offen.
 
 - [x] Separate V1.16-BIN laut privatem Screenshot zusätzlich im Cloud-Speicher gespeichert. Der neue Upload wurde nicht byteweise geprüft.
+
+## Beobachteter Stock-Rückweg 28.12.2026 (18:43 MEZ)
+
+- [x] Besitzer führte eigenständig ein Update mit dem Originalprogramm „UV Radio V1.16 Upgrade Tool 250915“ durch. Private Fotos zeigen Fortschritt 22/246 und 104/246, dunkles Gerätedisplay und grüne LED, anschließend „Completed!“ und wieder gestartete Stock-Oberfläche mit gespeicherten Kanälen. MUT, CTCSS und DCS-Anzeigen sind sichtbar. Keine privaten Kanalbezeichnungen, Frequenzen, Codes oder Gerätekennzeichen veröffentlichen.
+- [ ] Die genaue Payload-SHA, MCU-Programmspeicher-/Loader-Schreibgrenzen, MCU-Readback und der separate RT-880-BIN-Rückweg sind nicht bestätigt. Kein Nachweis der Unbedenklichkeit der EXE; PC-Sicherheitsprüfung empfohlen. Kein weiterer Flash durch den Projektassistenten, kein Test der eigenen Firmware.

@@ -52,3 +52,5 @@ Der RT-860 hat eine technisch interessante [C-Alpha-Referenz](https://github.com
 - [x] Zwei eigene Storage-Dumps (je 4.194.304 Byte, gleicher SHA-256), zusätzliche Exporte und Cloud-Zweitkopie bestätigt.
 - [x] NicSure verlinkt im Central Hub die V1.16-BIN ausdrücklich für RT-880/UV-98. [Quellen und Referenzhash](UV98-PLUS-BACKUP-GUIDE.md#ergänzung-stock-rückweg--quellenabgleich-28122026).
 - [ ] Quarantäne der Hersteller-EXE und blockierter ZIP-Zugriff: keine Ausführung, kein BIN-Vergleich möglich. Konkrete Hardware-Wiederherstellung und interne Loadergrenzen offen. G0/G1 bleiben teilweise erfüllt. Keine Flash- oder Buildfreigabe.
+
+- [x] 18:43 MEZ: eigenständig durchgeführter Rückweg über den Original-Updater erfolgreich bis Stock-Oberfläche beobachtet. 246er Blockzähler, Completed und sichtbare gespeicherte Kanäle; MUT/CTCSS/DCS-Status vorhanden. Kein Beweis gleicher BIN oder vollständiger Flash-/Kalibrierungsintegrität. Keine privaten Kanaldaten veröffentlicht. Siehe Backup-Guide. Antivirus-Befund bleibt offen.
