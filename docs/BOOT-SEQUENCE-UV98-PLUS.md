@@ -172,3 +172,25 @@ application is corrupt or absent. If that cannot be guaranteed, do not flash.
 
 No build, test, GitHub Actions run, hardware test, or flash operation is part of
 this source change. Builds remain user-run to conserve Actions minutes.
+
+### Offline-Vektortabellenprüfung (28.12.2026)
+
+[Speicherlandkarte, Abschnitt 18](MEMORY-AND-BOOT-MAP-UV98-PLUS.md#18-statische-dreifachprüfung-der-startvektoren-28122026)
+dokumentiert drei unabhängige Stock-Referenzbilder mit exakt gleicher
+120-Wort-Vektortabellenform und Reset 0x08002AC1, aber unterschiedlichen
+MSP-Werten. Cortex-M-RT 0.7.7 für Stage0 enthält `set-sp` und `set-vtor`;
+`__pre_init` ist ein Hook innerhalb der Runtime, kein Beweis, dass bereits
+vor deren Ausführung Stack, VTOR, CPU-Kontext oder NMI/Fault-Eigentum bekannt
+waren. Die aktuelle Stage0-Platzierung bleibt unverändert. Kein ungeprüfter
+Wechsel auf einen der Stock-MSP-Werte, keine neue GPIO/UART/LCD-Routine.
+
+`tools/audit_uv98_image.py` berichtet nun zusätzlich, ob eine Kandidaten-BIN
+mit tatsächlicher ELF-Vektortabellenlänge von 480 Byte die SDK-Form besitzt:
+reservierte Nullpositionen, alle aktiven Thumb-Ziele, Dateibereich und
+file-backed executable ELF-Segmente. Für Referenz-BINs ohne ELF nur
+Form/Adressplausibilität, keine Segment-Evidenz; Resetgleichheit separate
+Beobachtung, kein zwingendes Loaderkriterium. Ein anderes Vektorprofil oder
+Fehler werden ausdrücklich gemeldet; der frühere Exitcode bezieht sich
+weiterhin nur auf ELF-/BIN-Loadbytegleichheit. Keine automatische
+Flashfreigabe. Vier zusätzliche synthetische Hosttestfälle wurden vorbereitet,
+aber nicht ausgeführt. G0/G1/G2 bleiben offen; kein Build gestartet.

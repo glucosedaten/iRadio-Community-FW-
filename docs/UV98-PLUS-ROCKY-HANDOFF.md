@@ -54,3 +54,8 @@ Der RT-860 hat eine technisch interessante [C-Alpha-Referenz](https://github.com
 - [ ] Quarantäne der Hersteller-EXE und blockierter ZIP-Zugriff: keine Ausführung, kein BIN-Vergleich möglich. Konkrete Hardware-Wiederherstellung und interne Loadergrenzen offen. G0/G1 bleiben teilweise erfüllt. Keine Flash- oder Buildfreigabe.
 
 - [x] 18:43 MEZ: eigenständig durchgeführter Rückweg über den Original-Updater erfolgreich bis Stock-Oberfläche beobachtet. 246er Blockzähler, Completed und sichtbare gespeicherte Kanäle; MUT/CTCSS/DCS-Status vorhanden. Kein Beweis gleicher BIN oder vollständiger Flash-/Kalibrierungsintegrität. Keine privaten Kanaldaten veröffentlicht. Siehe Backup-Guide. Antivirus-Befund bleibt offen.
+
+## Zweites Arbeitspaket (28.12.2026)
+- [x] Drei Stock-Referenzen und AT32-SDK stimmen bei Vektorform, reservierten Positionen und Reset-Vektor überein; MSP ist firmwareabhängig. Früheren UV-HEX-Reset-Schreibfehler korrigiert.
+- [x] Offline-Audit um vollständige Vektor-/Handler-Prüfung mit separater ELF-Evidenz ergänzt; vier neue synthetische Tests nur im Quellcode. [Startfolge](BOOT-SEQUENCE-UV98-PLUS.md), [Evidenz](MEMORY-AND-BOOT-MAP-UV98-PLUS.md#18-statische-dreifachprüfung-der-startvektoren-28122026).
+- [ ] Hardware-/Loadervertrag, Ausführung der Hosttests, echter harmloser Status und späterer Empfang offen. Kein Build, kein Flash, keine Änderung an Startup/RF/GPIO.

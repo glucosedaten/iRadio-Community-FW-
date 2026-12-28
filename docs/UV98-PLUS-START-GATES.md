@@ -124,3 +124,8 @@ risikoarme Belege identifizieren. G2–G5 bleiben gesperrt bis dahin.
 
 Keine Änderungen am Flashlayout, an Firmware-/Board-/RF-/TX-Steuerung,
 an Upstream-Assets, an Main oder am älteren Fork. Kein Build gestartet.
+
+## 6. Startvektor-Gegenprobe (28.12.2026)
+- [x] Drei Stock-Referenzen mit exakt 120 AT32F423-Vektorwörtern und identischem Reset, aber unterschiedlichen MSP-Werten überprüft. Siehe [Speicherlandkarte §18](MEMORY-AND-BOOT-MAP-UV98-PLUS.md#18-statische-dreifachprüfung-der-startvektoren-28122026).
+- [x] Offline-Audit um Kandidaten-Vektorform und ELF-Handler-Zielprüfung ergänzt; Referenz-BIN ohne ELF ausdrücklich nur Form/Adressbereich. Synthetische Tests vorbereitet, nicht ausgeführt.
+- [ ] Physischer Loader-Vertrag, Pre-init/Runtime-Übergabe, Flash-Löschgrenzen und sichere Statusschnittstelle weiter offen. Keine Hardwarefreigabe. Stage0- und RF-Code unverändert.

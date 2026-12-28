@@ -12,13 +12,86 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import struct
 import sys
 
-from check_elf import FLASH_START, FLASH_END, PROFILES, LayoutError, check_layout
+from check_elf import (FLASH_START, FLASH_END, RAM_START, RAM_END, PROFILES,
+                       LayoutError, check_layout)
 
 WINDOW = FLASH_END - FLASH_START
 BLOCK = 1024  # Observed host packet size, NOT a proven erase granularity.
 MAX_ELF = 64 * 1024 * 1024
+
+
+# Reference shape independently matched against three stock images and the
+# AT32F423 SDK vector table. This is a research profile, not a loader contract.
+VECTOR_WORDS = 120
+VECTOR_BYTES = VECTOR_WORDS * 4
+RESERVED_VECTORS = frozenset((7, 8, 9, 10, 13, 62, 63, 64, 65, 66, 77, 78,
+                              86, 90, 91, 92, 93, 94, 95, 96, 100, 101, 102,
+                              103, 104, 105, 106, 107, 108, 109, 111, 112,
+                              113, 114, 115, 116, 117, 118))
+REFERENCE_RESET = 0x08002AC1
+
+
+def vector_contract(image: bytes, vector_bytes: int,
+                    executable_ranges: list[tuple[int, int]] | None = None) -> dict:
+    """Describe candidate/reference vector shape without guessing loader rules.
+
+    For a candidate, ranges are checked against file-backed executable ELF
+    segments, never inferred from the BIN's padding. A reference BIN without
+    ELF can only establish address bounds, not executable segment ownership.
+    Handler target checks establish addressability, not instruction semantics.
+    """
+    report = {
+        "expected_words_reference_profile": VECTOR_WORDS,
+        "reported_vector_bytes": vector_bytes,
+        "complete_reference_shape_checked": False,
+        "matches_reference_shape": False,
+        "executable_segment_membership_checked": False,
+        "initial_msp": None,
+        "reset_vector": None,
+        "reset_matches_observed_stock_entry": None,
+        "msp_in_provisional_ram": None,
+        "nonzero_reserved_indices": [],
+        "missing_active_indices": [],
+        "invalid_target_indices": [],
+        "outside_executable_segment_indices": [],
+        "hardware_qualified": False,
+        "flash_authorized": False,
+    }
+    if len(image) >= 8 and vector_bytes >= 8:
+        msp, reset = struct.unpack_from("<II", image)
+        report.update(initial_msp=f"0x{msp:08X}", reset_vector=f"0x{reset:08X}",
+                      reset_matches_observed_stock_entry=reset == REFERENCE_RESET,
+                      msp_in_provisional_ram=RAM_START < msp <= RAM_END and msp % 8 == 0)
+    if vector_bytes != VECTOR_BYTES or len(image) < VECTOR_BYTES:
+        return report
+
+    report["complete_reference_shape_checked"] = True
+    report["executable_segment_membership_checked"] = executable_ranges is not None
+    words = struct.unpack_from(f"<{VECTOR_WORDS}I", image)
+    image_end = min(FLASH_START + len(image), FLASH_END)
+    for index, value in enumerate(words[1:], 1):
+        if index in RESERVED_VECTORS:
+            if value != 0:
+                report["nonzero_reserved_indices"].append(index)
+            continue
+        if value == 0:
+            report["missing_active_indices"].append(index)
+            continue
+        target = value & ~1
+        if not (value & 1 and FLASH_START + VECTOR_BYTES <= target
+                and target + 2 <= image_end):
+            report["invalid_target_indices"].append(index)
+            continue
+        if executable_ranges is not None and not any(
+                start <= target and target + 2 <= end for start, end in executable_ranges):
+            report["outside_executable_segment_indices"].append(index)
+    report["matches_reference_shape"] = bool(report["msp_in_provisional_ram"]) and not any(
+        report[key] for key in ("nonzero_reserved_indices", "missing_active_indices",
+                                "invalid_target_indices", "outside_executable_segment_indices"))
+    return report
 
 
 def audit(elf: bytes, candidate: bytes, reference: bytes | None = None,
@@ -52,6 +125,11 @@ def audit(elf: bytes, candidate: bytes, reference: bytes | None = None,
 
     unbacked = [i for i, marker in enumerate(covered) if not marker]
     padded = ((len(candidate) + BLOCK - 1) // BLOCK) * BLOCK
+    executable_ranges = [(int(seg["virtual_address"], 16),
+                          int(seg["virtual_address"], 16) + seg["file_bytes"])
+                         for seg in layout["load_segments"]
+                         if seg["flags"] & 1 and seg["file_bytes"]
+                         and FLASH_START <= int(seg["virtual_address"], 16) < FLASH_END]
     result = {
         "schema_version": 1,
         "scope": "offline ELF/BIN byte comparison only; provisional related-board mapping",
@@ -76,14 +154,19 @@ def audit(elf: bytes, candidate: bytes, reference: bytes | None = None,
         "host_1024_byte_rounding_model_extra_bytes": padded - len(candidate),
         "physical_erase_or_write_ranges_verified": False,
         "reference_comparison_available": reference is not None,
+        "candidate_vector_contract": vector_contract(
+            candidate, layout["vector_bytes"], executable_ranges),
+        "reference_vector_shape_only": None,
         "reference_changed_bytes_outside_elf_loads_in_candidate": None,
         "reference_bytes_not_represented_in_candidate": None,
     }
     if reference is not None:
+        result["reference_vector_shape_only"] = vector_contract(reference, VECTOR_BYTES)
+        result["reference_vector_shape_only"]["vector_extent_inferred_from_profile"] = True
         result["reference_changed_bytes_outside_elf_loads_in_candidate"] = sum(
             candidate[i] != reference[i] for i in unbacked)
         result["reference_bytes_not_represented_in_candidate"] = WINDOW - len(candidate)
-    # No raw reference bytes, filenames, or reference hash are emitted.
+    # Only bounded vector metadata, never a reference dump, filename or hash.
     return result
 
 

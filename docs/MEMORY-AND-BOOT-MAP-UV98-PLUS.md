@@ -164,7 +164,7 @@ Beide Datensätze verwenden Extended Linear Address Records für die Flash-Regio
 Der UV-98-HEX-Datensatz beginnt bei `0x08002800`. Die ersten Vektortabellenwörter enthalten laut Datensatz:
 
 - Initial Stack Pointer: `0x2000ADC8`
-- Reset Handler: `0x08012AC1` (Thumb-Bit gesetzt; Instruktionsadresse `0x08012AC0`)
+- Reset Handler: `0x08002AC1` (Thumb-Bit gesetzt; Instruktionsadresse `0x08002AC0`; am 28.12. anhand des Checksummen-geprüften HEX-Datensatzes korrigiert)
 
 Das ist ein plausibler Cortex-M-Anwendungsvektor am Anfang des übertragenen Images. Der Reset-Vektor liegt innerhalb des oben beschriebenen Anwendungsbereichs.
 
@@ -410,3 +410,30 @@ FlasherX V1 bietet Firmware-Schreiben, keinen SPI-/MCU-Readback. Das [RMS880 Fir
 ## 19. Aktuelle offizielle Sicherungsanleitung und zusätzliche Storage-Evidenz (28.12.2026)
 
 [Backup-Anleitung](UV98-PLUS-BACKUP-GUIDE.md) mit RMS880-Version, getrennten Leseläufen und lokalem SHA-256-Vergleich für den Besitzer vorbereitet. Keine Ausführung durch den Projektassistenten. Die öffentliche [NicSure Storage-Layout-Tabelle](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/Storage-Layout.md) dokumentiert einen nicFW-spezifischen Bereich (u. a. Fonts ab 0x49000, Channels ab 0x50200, Settings ab 0x5F600, Calibration ab 0x5FA00, Logo ab 0x60600, Powercal ab 0x85F00). Das ergänzt die früher protokollierte Stock-Zonenreferenz ab 0x01C000: Die Datenstrukturen sind unterschiedlich angeordnet, was die beobachtete getrennte Persistenz plausibel macht. Die öffentliche Tabelle ist kein Abbild des individuellen Geräts und keine Freigabe zur Nutzung vermeintlich freier Bereiche. Eigene Settings bleiben RAM-only; kein Schreiben oder Restore ausgeführt.
+
+## 18. Statische Dreifachprüfung der Startvektoren, 28.12.2026
+
+| Referenz | Vektor an Imagebeginn | Initialer MSP | Reset (Thumb) | Struktur |
+|---|---|---|---|---|
+| NicSure RT-880 V1.16 (251904 Byte) | 0x08002800 (Referenzprofil) | 0x200099C8 | 0x08002AC1 | 120 Einträge, 38 reservierte Nullwörter |
+| RT-880 V1.06 HEX-Rekonstruktion | 0x08002800 | 0x20009290 | 0x08002AC1 | gleiches Reservierungsmuster |
+| UV-98 Plus V1.06 HEX-Rekonstruktion | 0x08002800 | 0x2000ADC8 | 0x08002AC1 | gleiches Reservierungsmuster |
+
+Die ersten 480 Byte (16 Kern-/104 IRQ-Einträge) wurden mit dem
+[Artery AT32F423 GCC-Startup](https://github.com/ArteryTek/sdk-csp-at32f4/blob/535245f3b5155c18a4998cc7b1a33478604828a9/libraries/f423/cmsis/cm4/device_support/startup/gcc/startup_at32f423.s)
+verglichen. In allen drei Referenzen exakt dieselben 38 reservierten
+Nullpositionen; jeder der 81 übrigen Handler ist ungerade (Thumb) und
+sein Instruktionsziel liegt im vorläufigen Anwendungsbereich nach der
+Vektortabelle. Angesichts verschiedener MSPs ist die alte Annahme eines
+zwingend festen Stock-MSPs nicht belegt. Auch ein gemeinsamer Resetwert
+beweist noch nicht, dass der Loader diesen fest erwartet.
+
+Quellenstände:
+- [NicSure V1.16-BIN](https://github.com/nicsure/RT880-FlasherX/blob/915545ae89f4a7547f6cea37408a5ba1d48e21f6/RT-880_Upgrade_V1_16_250915.bin), Blob `04e7f868beaa93a7ccfd196caa7c00017dcc938d`, 251904 dekodierte Bytes.
+- [RT880-misc ausgelesene HEX-Daten](https://github.com/rampa069/RT880-misc/tree/3fe4796aa4a8fb3e563f13817118341e9ce998f4/RT-880_V1.06_Upgrade_Tool_250417), Blobs `edf2b3908a890443419f0ecf1f13a20ff686f332` (RT) und `d4fb271e1b91dd3571bf1dfbf8fb911ae2449173` (UV). Rein statisch die Länge und Modulo-256-Prüfsumme sämtlicher 10408 bzw. 7605 Intel-HEX-Records, Adressen und fehlende Überlappungen geprüft; Start-Linear-Address-Metadaten beider HEX sind 0x080029E1 und nicht der Reset-Vektor.
+- SDK-Blob `11ac3ab19606be76143f5a2507c86459c3ac0962`, statisch 120 .word-Einträge gezählt.
+
+Kein fremder Programmcode oder BIN-Inhalt ins Projekt kopiert. Aus dieser
+Dateistruktur ergibt sich weder die Bootloader-Schreiblogik noch die exakte
+PCB-Identität. PTT-/Stock-Rückkehr am Zielgerät bereits beobachtet, aber
+keine interne MCU-/Loader-Lesung. Kein Firmware-Build oder Hardwaretest.
