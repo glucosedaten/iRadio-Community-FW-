@@ -178,3 +178,8 @@ Quellenbasis `569aecfc3a2392cccf2289a412721dbc1734ccaa`; 1077 exportierte Git-Bl
   Hardware-/Loader-Schranken klären und gemeinsamen experimentellen
   ersten Versuch entscheiden. [Vollständiger Prüfbericht und Checkliste](UV98-PLUS-FIRST-FLASH-PREFLIGHT.md).
   Kein Flash-Image erstellt oder freigegeben.
+
+## Vollständiger verlinkter Startpfad im Modell (28.12.2026, 23:40 MEZ)
+
+- [x] Neuer ARM-Emulator-Nachweis ab echten Resetvektor bis Status 0x214: Initialisierung und 307200 Pixelbytes (Clear und UI), 41 Fenster, 76800 UI-Pixel exakt wie der unabhängige Host-Row-Painter. Fünf weitere Fehlerpfade (PLL, RF-Readback, SPI-Initialisierung, SPI während Frame, RF-Readback nach letzter Zeile) verwerfen Backlight; alle sechs PASS. 35 Paket-/ELF-Python-Regressionen erneut grün und Loadspanne bytegleich. [Prüfbericht](UV98-PLUS-LINKED-START-EMULATION.md).
+- [ ] Elektrische Qualifikation, tatsächliche Loader-Grenzen und separater Stock-Rückweg auf Zielstation weiterhin offen. Kein Firmware-Quellcode geändert, kein Updatecontainer und keine Flashfreigabe.

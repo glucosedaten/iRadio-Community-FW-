@@ -105,6 +105,7 @@ oder COM-Zugriff. Das erfolgreiche numerische Ergebnis hat immer
 
 - [x] Getrenntes Display-only ELF, logische Tests und verlinkte
   Pre-init-/Terminal-Emulation, korrekte Referenzvektoren.
+- [x] Zusätzliche [Emulation des vollständigen verlinkten Display-Startpfads](UV98-PLUS-LINKED-START-EMULATION.md): Normalpfad und fünf gezielte Fehlerfälle; 76800 UI-Pixel stimmen mit dem Host-Entwurf überein. Kein physischer Gerätenachweis.
 - [x] Das öffentlich dokumentierte Stock-1.16-Referenzfile bytegenau
   verifiziert, historische Wiederherstellung auf anderer UV98-Station
   mit demselben SHA256 belegt.
