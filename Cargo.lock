@@ -2964,6 +2964,25 @@ name = "uv98-display"
 version = "0.1.0"
 
 [[package]]
+name = "uv98-first-screen"
+version = "0.1.0"
+dependencies = [
+ "at32f4xx-pac",
+ "cortex-m",
+ "cortex-m-rt",
+ "uv98-board-pins",
+ "uv98-boot-log",
+ "uv98-clock-profile",
+ "uv98-diag-quiesce",
+ "uv98-diag-startup",
+ "uv98-display",
+ "uv98-handheld-ui",
+ "uv98-lcd-at32",
+ "uv98-rf-at32",
+ "uv98-rf-bus",
+]
+
+[[package]]
 name = "uv98-gps-at32"
 version = "0.1.0"
 dependencies = [

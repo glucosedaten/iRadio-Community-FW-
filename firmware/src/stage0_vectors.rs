@@ -1,8 +1,8 @@
-//! Stage0-only interrupt table for the AT32F423 *reference profile*.
+//! Minimal-probe interrupt table for the AT32F423 *reference profile*.
 //! The published SDK and three stock reference vector tables have 104
 //! external slots. PAC 0.4.0 has 93 slots and a different reserved mask.
 //! This does not identify the physical board or establish a loader contract.
-//! Stage0 never enables IRQs or installs functional peripheral handlers.
+//! The minimal probes never enable IRQs or install functional peripheral handlers.
 //! Cortex-M-RT still supplies initial MSP, Reset and the core exceptions.
 //! Source: ArteryTek/sdk-csp-at32f4 commit
 //! 535245f3b5155c18a4998cc7b1a33478604828a9,
@@ -39,7 +39,7 @@ const fn vectors() -> [Vector; EXTERNAL_WORDS] {
     result
 }
 
-// This binary is built individually with cortex-m-rt's device feature and
+// Each minimal probe is built individually with cortex-m-rt's device feature and
 // no PAC rt feature. Do not mix with other binaries' interrupt tables.
 const _: () = assert!(core::mem::size_of::<Vector>() == 4);
 

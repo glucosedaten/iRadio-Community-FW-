@@ -141,3 +141,20 @@ Quellenstand vor Paket: `946b18f492e7cc9c7938b3ea28b1e761681ed374`; getesteter B
 - [ ] Die echte erste Anzeige benötigt weiterhin exakt nachgewiesenen, qualifizierten Initialisierungspfad und sichere RF-Ausgangslage. Der historische Erfolg auf einer anderen Station ist eine wesentlich stärkere Referenz, kein Test an diesem Zielgerät. Zuerst bekannte erfolgreiche Startup-Sequenz und heutige Änderungen abgleichen; kein TX, Codeplug-/Kalibrier-/NOR-Schreiben oder Geräteversuch als Teil dieses Pakets.
 
 Quellenbasis `569aecfc3a2392cccf2289a412721dbc1734ccaa`; 1077 exportierte Git-Blobs vollständig vor lokaler Arbeit abgeglichen. Neuer Probe-Blob `c53514de177879e9f7e722138a1db40104f4b284`, Clock `048e6ff8319fc619fb0f3b0a16367c78a32ca946`, Clock-Observer `f7bab563630c8eb662f7f9cefa331b47ea9fac97`, Stage0-Main `02d5b34c71f77d3d80b2b830b039dad9e95ec83f`, Gate `c40fb7f2dc47a5e0394323c522594a85e2392b4b`. Kein COM, kein Flash und keine ausführbare Display-Firmware erstellt.
+
+## Eigenständiger Display-only ARM-Prüfkandidat (28.12.2026, 22:36 MEZ)
+
+- [x] Neues, separates `uv98-first-screen` mit unverändertem
+  Referenz-Startup/Shutdown, echtem logical LCD- und SPI3-Treiber,
+  ausdrücklich nur Pending-Anzeige. Keine RX-Abstimmung/TX,
+  kein NOR-/Settings-Schreiber, keine LCD-DMA oder WDT-Aktivierung.
+  Backlight ausschließlich nach komplettem Frame und erneutem RF-Off-Readback.
+- [x] Realer ARM-Link mit Rust 1.99.1 und Referenz-MSP/Reset (0x200099C8 /
+  0x08002AC1), 120 Vektoren und linkerbelegte Speichergrenzen PASS.
+  24132 Load-Bytes, 8 B static RAM. **130 PC-Tests und 79 verlinkte
+  Startup-/Terminal-Emulationsfälle bestanden**, keine Hardwareprüfung.
+  [Ausführlicher Nachweis](UV98-PLUS-FIRST-SCREEN.md).
+- [ ] Keine BIN für den Geräteversuch erzeugt: konkrete Loader-/Erase-Grenzen,
+  physische Board-Kompatibilität/PA-Off, vollständiger sicherer Update-
+  Container und Rückkehrschritte sind noch getrennt zu klären. Der
+  erstmalige Geräte-Flash bleibt eine eigene, benutzerseitige Entscheidung.

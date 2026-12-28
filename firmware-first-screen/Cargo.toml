@@ -1,0 +1,28 @@
+[package]
+name = "uv98-first-screen"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+description = "Experimental display-only first-screen link candidate; not flash-qualified"
+
+[[bin]]
+name = "uv98-first-screen"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+cortex-m = { version = "=0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "=0.7.7", features = ["device", "set-sp", "set-vtor"] }
+at32f4xx-pac = { version = "=0.4.0", default-features = false, features = ["at32f423", "critical-section"] }
+uv98-diag-startup = { path = "../crates/diag-startup", features = ["hardware"] }
+uv98-diag-quiesce = { path = "../crates/diag-quiesce", features = ["hardware"] }
+uv98-board-pins = { path = "../crates/board-pins", features = ["hardware"] }
+uv98-rf-at32 = { path = "../crates/rf-at32", features = ["hardware"] }
+uv98-rf-bus = { path = "../crates/rf-bus" }
+uv98-boot-log = { path = "../crates/boot-log", features = ["hardware"] }
+uv98-clock-profile = { path = "../crates/clock-profile" }
+uv98-display = { path = "../crates/display" }
+uv98-lcd-at32 = { path = "../crates/lcd-at32", features = ["hardware"] }
+uv98-handheld-ui = { path = "../crates/handheld-ui", features = ["locale-de"] }
