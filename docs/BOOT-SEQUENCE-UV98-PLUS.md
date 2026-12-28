@@ -303,3 +303,55 @@ kein COM-Gerät und keine Actions.
   5/5 Gate und 19/19 UI/Bridge-Hosttests, insgesamt 50.
   Kein Gerätetest. Stage0 bleibt reine Beobachtung mit RAM-Status und
   Idle-Ende, ohne Display/RF/TX; kein freigegebener Test-Flash.
+
+### Historische UV98-Plus-Gerätebelege und zusätzlicher Loader-Takt (28.12.2026, 22:09 MEZ)
+
+Die im Repository erhaltenen historischen Berichte nennen ein **UV-98 Plus**
+und nicht nur ein verwandtes RT-880. Sie beschreiben ein anderes Gerät,
+nicht den konkreten Ziel-Apparat dieses Entwicklungszweigs:
+
+- `FIRST-LIVE-TEST-RU.txt` (`222c43264fc800029c8d8f391ba8e65d949e79aa`):
+  0.1.0 über Loader akzeptiert, danach schwarzer Bildschirm/Resets. Stock
+  wiederhergestellt; ACK ist kein Anwendungsstart.
+- `THIRD-LIVE-TEST-RU.txt` (`eff1b9c80ba26fe566d39ccfe1f269db7ecb2b89`):
+  der lokale UART-Beobachter 0.1.2 lieferte 13 vollständige Frames,
+  CPUID 0x410FC241, PID 0x700A3246, Serie 0x1200, Flash 256 KiB und
+  Loader-Eintritt mit MSP 0x200099C8, CONTROL 4/IPSR 0. Die beobachteten
+  CRM-Wörter 0x03008983/0x00041801/0x4000100A/0x000F1000 ergeben nominal
+  24 MHz Core, 12 MHz APB1, 24 MHz APB2. Es war zuvor irrtümlich nur ein
+  48-MHz-Profil in einem Teil des frühen Diagnosepfads vorgesehen gewesen.
+- `FOURTH-LIVE-TEST-RU.txt` (`33902129b3074519922218c21732c5168994526f`):
+  0.1.3 erreichte Rust-Start über den zuvor erprobten HICK8/UART-Bootstrap
+  mit Stock-ähnlichen Vektoren; 0.1.5 erreichte READY mit korrektem
+  NOR-Kalibrierblock, aber weißem Bildschirm; 0.1.6 zeichnete nach Wechsel
+  zu SPI3 Mode0/Div8 und einer gemeinsamen SPI-Initialisierungsfolge
+  erfolgreich. Die Einzelursachen der gleichzeitig geänderten Parameter sind
+  nicht isoliert.
+- `FIFTH-LIVE-TEST-RU.txt` (`e005e1ee36535a2125242ccfb02a238778e291f8`):
+  0.1.7-r2, portrait 240×320/MADCTL08, Menü und Tasten bestätigt; erneuter
+  READY-Log. Keine gesonderte Messtechnik für Farben, Timings oder jede
+  Platinenrevision. Vor einer eigenen Start-BIN sollten genau diese
+  qualifizierten Quellpfade und die heutigen Unterschiede abgeglichen werden,
+  nicht eine völlig neue Takt-/SPI-/RF-Sequenz geraten.
+
+Die Stage0-Beobachtung kann nun den dokumentierten 24-MHz-Loader-Eintritt
+separat klassifizieren. Pure `Snapshot::loader24_profile()` verwendet
+dieselben strikten Taktfeldprüfungen wie die vorhandenen Profile, keine
+Taktkonfiguration. Stage0 behandelt sie ausschließlich als Beobachtungstag 3
+(bisherige Tags 1/2 und Statuscodes unverändert); keine Aktivierung von LCD,
+RF, GPIO, IRQ, Flash oder Watchdog. Unbekannte/abweichende Taktfelder
+bleiben abgewiesen. Host-Clockprofiltest anhand der echten dokumentierten
+Registerwörter und einzelner Bitabweichungen; 7/7 Clocktests, alle 5/5 Gate-
+Tests mit 384 Kombinationen, zusätzlich 19/19 UI und 26/26 Python erneut PASS.
+
+Mit dem im Projekt dokumentierten rustc/cargo 1.99.1 (rustc 58cf8f9c3,
+LLVM 23.1.1) erneut lokal ARM gebaut: 480 Vektorbytes, 2444
+file-backed Flash-Bytes, 4 Byte statisches RAM. ELF SHA256
+`1f4fe53699b024cb0a2a02c523a280560592686af5e44b5787900025833ad92a`
+(55368 Byte inklusive Debugdaten); reine Audit-Bytes in RAM SHA256
+`4d7cfdf1417280c0e641dcd722ba78ef55efc99231eebf38ef5093c920338233`.
+ELF-Layout, Referenzform und executable targets PASS, keine BIN für
+Geräteschreiben erstellt. Reset weiterhin 0x080029E1 statt Stock
+0x08002AC1; MSP weiterhin 0x2000C000, nicht ungeprüft geändert. Hardware-
+Qualifikation und Flashfreigabe bleiben false. Bestehende dead_code-Warnung
+unverändert. Kein physischer Takt oder Board-Nachweis auf Zielgerät.

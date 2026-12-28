@@ -123,3 +123,21 @@ Quellenstand vor Paket: `946b18f492e7cc9c7938b3ea28b1e761681ed374`; getesteter B
   Watchdog, sichere RF-Ausgangslage sowie beobachtbarer Display-/RX-Start
   sind nicht nachgewiesen. Keine Flash-Datei erzeugt/freigegeben;
   keine Hardware-, COM- oder RF-Operation.
+
+## ARM-Displaytreiber und dokumentierter UV98-Loader-Eintritt (28.12.2026, 22:09 MEZ)
+
+- [x] Projekt-Build mit official rustc/cargo 1.99.1 (58cf8f9c3,
+  x86_64 Host, thumbv7em-none-eabi). Die vorherige 1.86.0-Version konnte
+  die zusätzliche UI-Abhängigkeit wegen der inzwischen stabilisierten
+  slice_as_chunks-API nicht bauen. Keine Änderung an APRS oder anderer
+  Firmwarelogik hierfür; Wechsel zum dokumentierten Werkzeugstand.
+  Offizielle Archiv-SHA256: rustc
+  `2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f`,
+  Cargo `53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a`,
+  Host-stdlib `109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958`,
+  ARM-stdlib `dbe6561e6a655e9866a8502961fe7089bffd438195945d03a190ee59a9568a02`.
+- [x] `cargo build --locked --offline -p uv98-handheld-ui -p uv98-lcd-at32 --release --target thumbv7em-none-eabi --features uv98-handheld-ui/locale-de,uv98-lcd-at32/hardware` erfolgreich, keine Fehler. Zusätzlich `tools/check_single_vfo_arm.rs` mit rustc `--target thumbv7em-none-eabi --crate-type=lib --emit=obj -C opt-level=2 -C panic=abort -D warnings` gegen die dabei gebauten drei Rlibs (`uv98_display`, `uv98_handheld_ui`, `uv98_lcd_at32`) kompiliert. Der erzeugte REL-Objektcode enthält nachweislich `write_rows<Spi3Lcd<CallerTiming>,CallerDelay>` und realen SPI3-Transferpfad, aber keinen ausführbaren Einstiegspunkt. SHA256 `3543aeffb1d34a3a389c5ecdde2608aa35fe2e1b5d0d9cbcbf43a30ed7c1caa3`, object text 2064 B (nicht gesamte Firmwaregröße/Stack). Keine Instanziierung eines physischen Treibers; die Timingcallbacks müssen vom späteren qualifizierten Caller stammen.
+- [x] Historische Protokolle enthalten tatsächlich erfolgreich auf einem anderen UV98 Plus getesteten Boot-/UART-/LCD-Pfad. Taktprofil am Loader 24 MHz zusätzlich in reine Stage0-Read-only-Erkennung aufgenommen, ohne Takt-/Peripherieänderung. 7 Clock-, 5 Start-Gate-, 19 UI/Bridge-Rust- und 26 Python-Tests bestanden (57); ARM-Stage0 und 120-Wort-Vektortabelle erneut erfolgreich verifiziert. [Hardwarehistorie und Grenzen](BOOT-SEQUENCE-UV98-PLUS.md#historische-uv98-plus-gerätebelege-und-zusätzlicher-loader-takt-28122026-2209-mez).
+- [ ] Die echte erste Anzeige benötigt weiterhin exakt nachgewiesenen, qualifizierten Initialisierungspfad und sichere RF-Ausgangslage. Der historische Erfolg auf einer anderen Station ist eine wesentlich stärkere Referenz, kein Test an diesem Zielgerät. Zuerst bekannte erfolgreiche Startup-Sequenz und heutige Änderungen abgleichen; kein TX, Codeplug-/Kalibrier-/NOR-Schreiben oder Geräteversuch als Teil dieses Pakets.
+
+Quellenbasis `569aecfc3a2392cccf2289a412721dbc1734ccaa`; 1077 exportierte Git-Blobs vollständig vor lokaler Arbeit abgeglichen. Neuer Probe-Blob `c53514de177879e9f7e722138a1db40104f4b284`, Clock `048e6ff8319fc619fb0f3b0a16367c78a32ca946`, Clock-Observer `f7bab563630c8eb662f7f9cefa331b47ea9fac97`, Stage0-Main `02d5b34c71f77d3d80b2b830b039dad9e95ec83f`, Gate `c40fb7f2dc47a5e0394323c522594a85e2392b4b`. Kein COM, kein Flash und keine ausführbare Display-Firmware erstellt.

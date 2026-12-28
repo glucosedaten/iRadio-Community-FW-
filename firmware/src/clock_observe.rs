@@ -14,6 +14,7 @@ const CRM: usize = 0x4002_3800;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClockProfile {
     Stock48Mhz,
+    Loader24Mhz,
     Runtime150Mhz,
     Unknown,
 }
@@ -66,6 +67,8 @@ pub unsafe fn read_profile() -> Observation {
 
     let profile = if first.stock_profile().is_ok() {
         ClockProfile::Stock48Mhz
+    } else if first.loader24_profile().is_ok() {
+        ClockProfile::Loader24Mhz
     } else if first.runtime_profile().is_ok() {
         ClockProfile::Runtime150Mhz
     } else {

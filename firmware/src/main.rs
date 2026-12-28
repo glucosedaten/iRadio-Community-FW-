@@ -26,7 +26,7 @@ use startup_gate::{ClockCheck, ContextCheck, Probe, Status, WatchdogCheck};
 core::arch::global_asm!(include_str!("pre_init.s"));
 
 /// Research status in ordinary application RAM, not persistent radio storage.
-/// Low 16 bits: Status; bits 16..23: 0=unknown, 1=stock48, 2=runtime150.
+/// Low 16 bits: Status; bits 16..23: 0=unknown, 1=stock48, 2=runtime150, 3=loader24.
 /// No status asserts physical board qualification or that TX is inactive.
 /// This is not a display/UART output and must not be used as flash permission.
 #[used]
@@ -60,6 +60,10 @@ impl Probe for Stage0Probe {
             Observation::Profile(ClockProfile::Stock48Mhz) => {
                 self.clock_tag = 1;
                 ClockCheck::Stock48
+            }
+            Observation::Profile(ClockProfile::Loader24Mhz) => {
+                self.clock_tag = 3;
+                ClockCheck::Loader24
             }
             Observation::Profile(ClockProfile::Runtime150Mhz) => {
                 self.clock_tag = 2;

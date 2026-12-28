@@ -12,6 +12,7 @@ pub enum ContextCheck {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClockCheck {
     Stock48,
+    Loader24,
     Runtime150,
     UnsupportedMcu,
     UnstableRegisters,
@@ -77,7 +78,7 @@ pub fn observe(probe: &mut impl Probe) -> Status {
     }
     probe.record(Status::CheckingIdentityAndClock);
     match probe.clock() {
-        ClockCheck::Stock48 | ClockCheck::Runtime150 => {}
+        ClockCheck::Stock48 | ClockCheck::Loader24 | ClockCheck::Runtime150 => {}
         ClockCheck::UnsupportedMcu => return finish(probe, Status::UnsupportedMcu),
         ClockCheck::UnstableRegisters => return finish(probe, Status::UnstableClockRegisters),
         ClockCheck::UnknownProfile => return finish(probe, Status::UnknownClockProfile),
@@ -190,6 +191,7 @@ mod tests {
         ];
         let clocks = [
             (ClockCheck::Stock48, None),
+            (ClockCheck::Loader24, None),
             (ClockCheck::Runtime150, None),
             (ClockCheck::UnsupportedMcu, Some(Status::UnsupportedMcu)),
             (ClockCheck::UnstableRegisters, Some(Status::UnstableClockRegisters)),
@@ -235,7 +237,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(combinations, 320);
+        assert_eq!(combinations, 384);
     }
 
     #[test]
@@ -246,7 +248,7 @@ mod tests {
             (WatchdogCheck::IndependentWindowRestricted, Status::IndependentWatchdogWindowRestricted),
             (WatchdogCheck::ReadableRunningUnknown, Status::ObservationCompleteNotQualified),
         ] {
-            for clock in [ClockCheck::Stock48, ClockCheck::Runtime150] {
+            for clock in [ClockCheck::Stock48, ClockCheck::Loader24, ClockCheck::Runtime150] {
                 let mut probe = Fake::nominal();
                 probe.clock = clock;
                 probe.watchdog = watchdog;

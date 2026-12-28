@@ -3,6 +3,8 @@
 //! Nominal clock-profile check, not a clock initializer or physical measurement.
 //! Reviewed stock profile: HICK -> PLL NS96/MS1/FR8/fixed2 -> 48 MHz;
 //! AHB /1, APB1 /2, APB2 /1. Reference: research/startup/clock_oracle.py.
+//! Observed UV98 Plus loader-entry variant (THIRD-LIVE-TEST-RU.txt):
+//! HICK -> PLL NS96/MS1/FR16/fixed2 -> 24 MHz; APB1 /2, APB2 /1.
 //! Experimental runtime: HICK -> PLL NS75/MS1/FR2/fixed2, APB1 /4 and APB2 /2.
 
 // Artery AT32F423 driver, crm_clocks_freq_get: HICK_VALUE * NS / MS / FR / 2.
@@ -56,6 +58,17 @@ impl NominalStockClocks {
     }
 }
 
+/// Nominal calculation from the documented UV98 Plus reference loader entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NominalLoader24Clocks {
+    _private: (),
+}
+impl NominalLoader24Clocks {
+    pub const fn core_hz(self) -> u32 { 24_000_000 }
+    pub const fn apb1_hz(self) -> u32 { 12_000_000 }
+    pub const fn apb2_hz(self) -> u32 { 24_000_000 }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RuntimeClocks {
     _private: (),
@@ -80,6 +93,13 @@ impl Snapshot {
     pub fn stock_profile(self) -> Result<NominalStockClocks, Error> {
         self.check(0x31801, 4 << 10)?;
         Ok(NominalStockClocks { _private: () })
+    }
+
+    /// Separate exact clock-field match for a previously observed loader entry.
+    /// No assertion about a different physical radio, oscillator or RF safety.
+    pub fn loader24_profile(self) -> Result<NominalLoader24Clocks, Error> {
+        self.check(0x41801, 4 << 10)?;
+        Ok(NominalLoader24Clocks { _private: () })
     }
 
     pub fn runtime_profile(self) -> Result<RuntimeClocks, Error> {
@@ -207,6 +227,34 @@ mod tests {
             (48_000_000, 24_000_000, 48_000_000)
         );
     }
+    #[test]
+    fn documented_uv98_loader24_is_distinct_and_checks_all_clock_fields() {
+        let captured = Snapshot { ctrl: 0x03008983, pllcfg: 0x00041801,
+            cfg: 0x4000100a, misc1: 0x000f1000 };
+        let clocks = captured.loader24_profile().unwrap();
+        assert_eq!((clocks.core_hz(), clocks.apb1_hz(), clocks.apb2_hz()),
+            (24_000_000,12_000_000,24_000_000));
+        assert_eq!(captured.stock_profile(),Err(Error::PllConfiguration));
+        assert_eq!(captured.runtime_profile(),Err(Error::PllConfiguration));
+        assert_eq!(stock().loader24_profile(),Err(Error::PllConfiguration));
+        for bit in [0,1,24,25] {
+            let mut s = captured; s.ctrl ^= 1 << bit;
+            assert_eq!(s.loader24_profile(),Err(Error::OscillatorNotReady));
+        }
+        for bit in 0..23 {
+            if PLL_FIELDS & (1 << bit) != 0 {
+                let mut s = captured; s.pllcfg ^= 1 << bit;
+                assert_eq!(s.loader24_profile(),Err(Error::PllConfiguration));
+            }
+            if (BUS_FIELDS | 15) & (1 << bit) != 0 {
+                let mut s = captured; s.cfg ^= 1 << bit;
+                assert!(s.loader24_profile().is_err());
+            }
+        }
+        let mut s = captured; s.misc1 ^= 1 << 12;
+        assert_eq!(s.loader24_profile(),Err(Error::HickDivider));
+    }
+
     #[test]
     fn runtime_pll150_divides_both_buses_and_rejects_mixed_profiles() {
         let runtime = Snapshot {
