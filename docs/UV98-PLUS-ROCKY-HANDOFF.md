@@ -1,0 +1,39 @@
+# iRadio UV-98 Plus – Rocky-Projektübergabe
+
+**Stand:** 28.12.2026  
+**Arbeitsbranch:** `development` (Main unangetastet)  
+**Status:** Planung / statische Bestandsaufnahme. Kein Build, keine Ausführung am Funkgerät, keine Flash-Freigabe.
+
+## Projektbasis
+- [x] Richtigen, neueren Fork identifiziert: `glucosedaten/iRadio-Community-FW-`, Ausgangspunkt `01f74a4c491cf369776ee178660cee2645b6c2a7`, Upstream [RT880-UV98-Rust-Firmware](https://github.com/YaziAranea/RT880-UV98-Rust-Firmware).
+- [x] Ältere Übergabe im [ersten Repository](https://github.com/glucosedaten/iRadio-Community-FW/tree/development) lokalisiert; dieses alte Submodul-Repository bleibt unverändert.
+- [x] Frühere Recherche ist im neueren Fork erhalten: [Geräteprofil](DEVICE-PROFILE-UV98-PLUS.md), [Implementierungsplan](UV98-PLUS-IMPLEMENTATION-PLAN.md), [Bootfolge](BOOT-SEQUENCE-UV98-PLUS.md), [Speicher-/Bootlandkarte](MEMORY-AND-BOOT-MAP-UV98-PLUS.md). Die neue Übergabe ergänzt sie, ersetzt keine der Evidenzgrenzen.
+- [x] Der Besitzer hat das UV-98 Plus als erstes Projekt gewählt; RT-860 folgt erst später. Die Modellzuordnung im Original-/nicFW-Updateverfahren muss weiterhin separat geprüft werden. Keine Seriennummer oder privaten Backups in diese Dokumentation aufnehmen.
+- [ ] Vor Änderungen an den eigentlichen MCU-/Board-Routinen: exakte Hardware-Revision, Recovery- und Speichergrenzen mit belastbaren Belegen klären. Der bestehende Stage0 ist ein nicht hardwarequalifizierter Startentwurf.
+- [ ] Upstream-Stand und Drittanbieterhinweise prüfen; MIT-Lizenz des Rust-Projekts gilt für seine Originalanteile, separate Rechte bleiben bestehen. Keine Übernahme lizenzunklarer Fagci-Quellen.
+
+## Sicherheitsorientierter erster Meilenstein
+Erst eine kleine, überschaubare eigene Firmware, dann die Bedienoberfläche und weiteren Funktionen schrittweise aufbauen.
+
+| Stufe | Akzeptanzkriterium | Status |
+|---|---|---|
+| 0 – Identität und Recovery | Exaktes Board/MCU, originaler Loader, passende Stock-/nicFW-Wiederherstellung und originalgetreue Backup-Integrität sowie Erhalt der Kalibrierung/Settings belegt | offen |
+| 1 – sicherer Start | Minimaler Start ohne Speicherinitialisierung außerhalb des eigenen RAM, ohne unerlaubte Änderungen an Flash/Bootloader/Recovery/NOR; RF-Sendeweg bleibt gesperrt, Display/Bedienung erst nach überprüfter Schnittstellenzuordnung | geplant |
+| 2 – feste Empfangsfrequenz | Anwender wählt eine geeignete Testfrequenz; stabile Anzeige, tatsächlich empfangenes Audio von einem zweiten passenden Funkgerät, keine unbewiesenen Messwerte | geplant, Gerätetest nur Besitzer |
+| 3 – kontrollierter TX/RX | Erst nach eigenständiger Qualifikation der RF-Abschaltung, Kalibrierung, zulässigen Testumgebung und expliziter Freigabe; kontrollierter Funkgerätetest ausschließlich durch Besitzer | gesperrt bis Stufen 0–2 verifiziert |
+| 4 – Ausbau | Einzelne weitere Empfangs-/Bedienfunktionen in prüfbaren, reversiblen Paketen | geplant |
+
+Das dokumentierte Anwendungsfenster der verwandten RT-880- und UV-98-Referenzbilder ist keine nachgewiesene Schreibfreigabe am konkreten Gerät. Das 4-MiB-Speicherbackup ist nicht als vollständiges MCU-/Bootloader-Backup nachgewiesen. Keine Änderung der Linkergrenzen, Recovery oder geschützten Speicherbereiche im ersten Arbeitspaket. Keine Flash-Experimente auf Basis von Modellnamen und Seriennummern.
+
+## Gestaltungsideen (später)
+- [ ] Eigener Robo-Rocky-Startbildschirm; Design und Farbauswahl dem Projektassistenten überlassen. Goldgelber kleiner Roboter mit leuchtenden blauen Augen auf tiefschwarzem Hintergrund, kontrastreich und gut lesbar auf dem kleinen Display. Fertiges Erscheinungsbild erst auf dem Funkgerät zeigen (Überraschung für Besitzer).
+- [ ] An Galaxy OS angelehnte Hauptansicht mit großem analogem S-Meter und gut lesbarer aktiver Frequenz. Haupt-/Neben-VFOs nur nach tatsächlicher unterstützter Hardware-/VFO-Funktion; keine erfundene parallele Empfangsleistung.
+- [ ] UI-Asset später auf **bestätigte** native Panelauflösung und Farbtiefe optimieren, Speicherbedarf/Bildladezeit prüfen; keine fest gerasterten dynamischen Bedienwerte. Bild und Text getrennt, falls sinnvoll.
+- [ ] Das Handoff ist keine Freigabe zum Starten von GitHub Actions, Kompilieren, Flashen oder Hardwaretests. Solche Schritte bleiben beim Besitzer bzw. nach gesonderter Freigabe.
+
+## Zweites Gerät – RT-860 (zurückgestellt)
+Der RT-860 hat eine technisch interessante [C-Alpha-Referenz](https://github.com/fagci/rt860-fw) mit getrennten Start-/LCD-/Empfangsdemos und dokumentierten Hardware-/Recovery-Befunden. Die Referenz nennt PY32F040, 120 KiB Anwendungsspeicher, 16 KiB SRAM und ein 128×64-Monochromdisplay. Die UV-98-/RT-880-Rust-Referenz hat größere Ressourcen (246 KiB App-Flash, 48 KiB RAM im verwandten AT32F423-Profil) und erlaubt damit eher die vorgesehene Farbdarstellung. Die genauen Modell-/Platinenrevisionen müssen in beiden Fällen überprüft werden. Im RT-860-Referenzbaum wurde keine ausreichende Lizenz zur Quellcodeübernahme festgestellt; kein Fork, keine Portierung, kein Build dieses Projekts im aktuellen Auftrag.
+
+## Nächster Schritt
+- [ ] Kompatibilitätsmatrix der vorhandenen UV-98-Plus-Evidenz, tatsächliche offene Gates und ein minimaler, statisch überprüfbarer nächster Schritt ausarbeiten. Bestehende sichere Startbasis erhalten.
+- [ ] Benutzer beim nächsten geeigneten Gerätetest nur nach den konkret benötigten, nicht sensitiven Hardwareinformationen fragen. Erst danach weitere Häkchen setzen.
