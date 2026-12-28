@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 //! User-facing UI state/input/rendering without radio or storage mutations.
 pub mod meter;
+pub mod single_vfo;
 pub mod render;
 
 pub mod locale;
