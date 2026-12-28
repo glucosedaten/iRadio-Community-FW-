@@ -90,18 +90,18 @@ Kompilier-, CI-, Flash- oder Hardwarelauf gestartet; Ergebnisse offen.
 | Gate | Erforderliche Evidenz | Stand |
 |---|---|---|
 | G0 Modell/Board | Exaktes non-sensitives Modell-/Revisionsmerkmal oder zugängliche Herstellerangabe, Chip/Flash-Identität belegt; Seriennummer privat | teilweise: Typenschildfoto privat visuell bestätigt, Modell und Seriennummernklasse stimmen; PCB-/MCU/Flash-Revision offen |
-| G1 Wiederherstellung | Vorhandene bekannte funktionsfähige Stock-/nicFW-Version + passendes Modellprofil/Versionsstand; eigenes Storage-Backup, Integrität und Abdeckung separat; reale Loader- und Erasegrenzen inklusive unbekannter Herstellerbereiche geklärt | teilweise: Stock/nicFW-Wechsel mehrfach erfolgreich laut Besitzer; zwei eigene RMS-Storage-Dumps zeigen gleiche SHA-256 und je 4.194.304 Byte. zusätzliche Codeplug-/Kalibrierungs-/Power-Exporte vorhanden; bekanntes eigenes Stock-Upgrade V1.16 (Slow-EXE und ZIP) vorhanden, Paket-/BIN-Prüfung und zweite Kopie offen; Loadergrenzen und interne MCU-Abdeckung offen |
+| G1 Wiederherstellung | Vorhandene bekannte funktionsfähige Stock-/nicFW-Version + passendes Modellprofil/Versionsstand; eigenes Storage-Backup, Integrität und Abdeckung separat; reale Loader- und Erasegrenzen inklusive unbekannter Herstellerbereiche geklärt | teilweise: Stock/nicFW-Wechsel mehrfach erfolgreich laut Besitzer; zwei eigene RMS-Storage-Dumps zeigen gleiche SHA-256 und je 4.194.304 Byte. zusätzliche Codeplug-/Kalibrierungs-/Power-Exporte vorhanden; bekanntes eigenes Stock-Upgrade V1.16 (Slow-EXE und ZIP) vorhanden, Cloud-Zweitkopie bestätigt; Hersteller-EXE in Quarantäne, ZIP-Zugriff blockiert. NicSures Central Hub verlinkt V1.16 ausdrücklich als Stock-BIN für RT-880/UV-98 (siehe Backup-Guide); individueller Rückweg, Paketgleichheit, Loadergrenzen und interne MCU-Abdeckung offen |
 | G2 Minimalstart | Sicherer Loader-Vertrag; zulässige RAM-/Flash-Nutzung; CPU/MCU-Identität als wirkliche Gate-Bedingung; dokumentierter harmloser Statusausgang; kein TX, keine persistente Initialisierung | offen |
 | G3 Anzeige | Panel/Ansteuerung belegt; kleine lesbare UI ohne unbelegte Messwerte; Renderer erst auf bestätigte Geometrie/Farbtiefe zuschneiden | offen |
 | G4 Empfang | A-RF-Pfad, Audio, Versorgung und Kalibrierung qualifiziert; Frequenz vom Besitzer bestimmt, echter Empfang per zweitem Funkgerät; RAM-only Einstellungen | offen |
 | G5 spätere Sendefunktion | Ausschließlich nach eigener RF-/PA-/Kalibrier-/Rechts- und Hardwarefreigabe; kein Teil dieses Pakets | gesperrt |
 
-Am 28.12. bestätigt: Stock- und nicFW-Dateien sowie ein heruntergeladenes
-Notfall-Storage-Image liegen vor. Der Besitzer hat kein eigenes vollständiges
-Storage-Image erstellt. Vor einem eigenen Flash empfiehlt sich daher eine
-separate lesende Sicherung seines aktuellen Geräts und seiner Kalibrierung,
-sofern der dokumentierte RMS-Lesepfad am Gerät verfügbar ist. Dateinamen und
-Versionsstand der bisherigen funktionierenden Update-Dateien abgleichen.
+Am 28.12. bestätigt: Stock-/nicFW-Dateien, ein Modell-Notfall-Storage-Image,
+zwei eigene übereinstimmende Storage-Dumps, zusätzliche Exporte und die
+Cloud-Zweitkopie liegen vor. Der eigene Storage-Readback ist dokumentiert,
+aber kein interner MCU-/Bootloader-Readback. Die separate Stock-BIN V1.16
+ist als Rückfalloption vom NicFW-Autor für RT-880/UV-98 verlinkt; eine
+Wiederherstellung auf diesem Gerät wurde damit nicht durchgeführt.
 Nicht sofort öffnen oder flashen. Falls für G0/G1 externe
 Messungen oder Herstellerinformationen notwendig sind, zunächst konkrete
 risikoarme Belege identifizieren. G2–G5 bleiben gesperrt bis dahin.

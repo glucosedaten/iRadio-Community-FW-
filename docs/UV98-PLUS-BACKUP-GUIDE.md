@@ -56,6 +56,29 @@ Kanal-/Rufcodes oder individuelle Kalibrierung öffentlich teilen.
 - [x] Zwei eigene Storage-Dumps aus normal gestartetem NicFW mit RMS880 5.18.05 und iRadio-Profil gelesen; Besitzer bestätigt, dass dies nicht im Recovery funktioniert. Privates Foto 28.12.2026 zeigt beide als 4,00 MB und gleiche SHA-256 im lokalen PowerShell-Vergleich. Zweites privates Foto zeigt den exakten PowerShell-Längenvergleich: beide Dateien jeweils 4.194.304 Byte. Keine privaten Hashes, Dateipfade oder Inhalte veröffentlicht.
 - [x] Persönliche Codeplug-, Kalibrierungs-, Powercal-, Kanal-, Gruppen-, Bandplan-, Scan-, Settings-, UI- und Tasten-Exporte sind laut privatem Explorer-Foto vom 28.12. vorhanden. Inhalte nicht eingesehen/veröffentlicht.
 - [x] Vorhandene bekannte Stock-Upgrade-Datei anhand privatem Dateilistenfoto und Besitzerbestätigung identifiziert: `UV98plus V1_16 Upgrade Tool 250915__Slow.exe` und dazugehöriges ZIP (ursprünglicher Herstellerdownload). Unabhängige BIN-/SHA-256-Prüfung der eingebetteten Firmware und des Pakets noch offen. Das Archiv und die EXE bleiben privat; nicht ausgeführt.
-- [ ] Zweite Kopie auf separatem Datenträger noch bestätigen.
+- [x] Zusätzliche Kopie der Sicherungen auf Cloud-Speicher laut Besitzer bestätigt. Keine Inhalte der privaten Sicherung übertragen oder überprüft.
+- [ ] Separate physische Offline-Kopie empfohlen; noch nicht bestätigt.
 - [ ] Interne MCU-/Bootloader-/USD-Abdeckung und Loadergrenzen separat
   nachweisen. Kein automatischer Restore-Test.
+
+## Ergänzung: Stock-Rückweg – Quellenabgleich 28.12.2026
+
+Die bisherige Hersteller-EXE ist nicht freigegeben: Windows Defender meldete
+`Trojan:Win32/Yomal!rfn`, Quarantäne; Zugriff auf bereitgestelltes ZIP vom
+Cloud-Dienst verweigert. Keine Ausführung, kein Umgehen einer Schutzmaßnahme,
+keine Freigabe zur Wiederherstellung. Ein [Erfahrungsbericht von 2025](https://ok1if.hamqth.com/Pellmell31/Neco%20o%20Iradio%20UV82.html)
+beschreibt bereits Blockierungen des Original-Updaters, beweist aber keine
+Unbedenklichkeit der konkreten Datei. Die EXE-BIN konnte nicht verglichen werden.
+
+NicSure führt in seinem [Central Hub, Related Files](https://www.patreon.com/nicsure/posts/central-hub-150725357)
+die Stock-BIN ausdrücklich gemeinsam für RT-880 und UV-98 auf; dieser Link
+führt direkt zu [RT-880 Stock Firmware 1.16 Binary vom 15.09.2025](https://www.patreon.com/nicsure/posts/rt-880-stock-1-138964300).
+Der Autor nennt seine Flash-Apps/RMS als unterstützten BIN-Pfad. Bekannte
+Vergleichsdatei: `RT-880_Upgrade_V1_16_250915.bin`, 251904 Byte,
+SHA-256 `eaef215cc7084dcd94281bbffb7ab6e2dd1e79ce135f01c90e3dbc691dd16bfc`
+(frühere lokale Referenzanalyse, keine neue Prüfung der EXE). Damit ist eine
+modellspezifisch dokumentierte Stock-Rückfalloption vorhanden. Keine
+Gleichheit mit dem UV98plus-EXE-Payload oder erfolgreiche Rückkehr auf
+konkreter Zielhardware nachgewiesen. Der Quarantänebefund bleibt offen.
+
+- [x] Separate V1.16-BIN laut privatem Screenshot zusätzlich im Cloud-Speicher gespeichert. Der neue Upload wurde nicht byteweise geprüft.
