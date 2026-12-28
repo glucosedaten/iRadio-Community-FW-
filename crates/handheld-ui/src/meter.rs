@@ -18,6 +18,22 @@ pub const fn receive_segments(raw: Option<u16>, floor: u16) -> Option<u8> {
     }
 }
 
+/// Bounded, relative needle position for a later single-VFO home view.
+/// Value 0..255 is a normalized pointer position, not calibrated S-units.
+/// None means the input is unavailable or outside the measured raw range.
+/// No allocation, floating point, RF access, or retained state.
+pub const fn receive_needle_position(raw: Option<u16>, floor: u16) -> Option<u8> {
+    match raw {
+        Some(value) if value <= RAW_MAX && floor <= RAW_MAX => {
+            let excess = value.saturating_sub(floor).saturating_sub(4);
+            let span = if excess < 56 { excess } else { 56 };
+            // 56 * 255 + 28 fits u16. Round to the nearest pointer position.
+            Some(((span * 255 + 28) / 56) as u8)
+        }
+        _ => None,
+    }
+}
+
 #[derive(Default)]
 pub struct NoiseFloor {
     quiet_q4: Option<u16>,
@@ -81,6 +97,25 @@ mod tests {
         assert_eq!(receive_segments(None, 100), None);
         assert_eq!(receive_segments(Some(RAW_MAX + 1), 100), None);
         assert_eq!(receive_segments(Some(u16::MAX), 100), None);
+    }
+
+    #[test]
+    fn needle_has_bounded_monotonic_relative_positions() {
+        for floor in [0, 100, RAW_MAX] {
+            let mut previous = 0;
+            for raw in 0..=RAW_MAX {
+                let position = receive_needle_position(Some(raw), floor).unwrap();
+                assert!(position >= previous);
+                previous = position;
+            }
+        }
+        assert_eq!(receive_needle_position(Some(104), 100), Some(0));
+        assert_eq!(receive_needle_position(Some(132), 100), Some(128));
+        assert_eq!(receive_needle_position(Some(160), 100), Some(255));
+        assert_eq!(receive_needle_position(Some(RAW_MAX), 100), Some(255));
+        assert_eq!(receive_needle_position(None, 100), None);
+        assert_eq!(receive_needle_position(Some(RAW_MAX + 1), 100), None);
+        assert_eq!(receive_needle_position(Some(100), RAW_MAX + 1), None);
     }
 
     #[test]

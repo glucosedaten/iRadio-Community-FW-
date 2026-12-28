@@ -193,3 +193,33 @@ Build, keine Actions, keine Tests, keine Flash-/Backup-Operation.
 ## Ergänzende Evidenz 28.12.2026: Stock-Mute-Code
 
 Das [UV-98 PLUS Herstellerhandbuch, §5.4](https://device.report/m/b783ee82401b17d21c025f1683908bc91b1393fc3d741b3795a5368815d77c8d_optim.pdf#page=15) beschreibt den Menüpunkt Mute Code als Ersatz des normalen DCS durch einen nichtstandardisierten DCS-Code, der laut Handbuch auch erkannt werden kann. Die [Displaylegende](https://device.report/m/b783ee82401b17d21c025f1683908bc91b1393fc3d741b3795a5368815d77c8d_optim.pdf#page=5) unterscheidet MUT von CTC, DCS und ENC. Das stützt die Arbeitshypothese benutzerdefinierter DCS-Rauschsperre, nicht automatisch MDC1200 oder DTMF. Exakte Menübezeichnung/Version sowie gewünschtes Öffnen/Schließen des RX-Audiopfads am vorhandenen Stock-Gerät später bestätigen; dazu keine Betriebsfrequenzen, Rufcodes oder privaten Codeplug-Daten erfragen. Keine Änderung der Priorität: erst sicherer Grundempfang, dann qualifizierter Selektivruf. Kein neuer RF-Code.
+
+## Stock-Menü und RX/TX-Abgrenzung (28.12.2026)
+
+Private Besitzerfotos der laufenden Stock-Firmware zeigen im Kanalmenü
+getrennte Einträge CTC/DCS, RX CTC/DCS, TX CTC/DCS, TX Freq, DCS Enrcypt
+(Originalschreibweise) und Mute Code. Der Modusdialog zeigt die Auswahl
+Standard, Encrypt 1/2 und Mute Code (weitere Option laut Handbuch Encrypt 3).
+Mute Code ist hervorgehoben; zuvor war MUT im Hauptdisplay sichtbar. Das
+separate Eingabefeld zeigt acht Zeichen mit hexadezimalen Zeichen. **Keine
+persönlichen Codewerte, Frequenzen, Namen oder Fotos übernommen.**
+
+[Herstellerhandbuch §5.4](https://device.report/m/b783ee82401b17d21c025f1683908bc91b1393fc3d741b3795a5368815d77c8d_optim.pdf#page=15)
+beschreibt MUT als Ersatz des voreingestellten DCS, Encrypt 1/2/3 als Varianten
+für Standard-DCS. Ein achtstelliges Textfeld belegt noch nicht die tatsächliche
+Bitlänge, Phasenfolge, Polarität, On-Air-Codierung oder Position im Codeplug.
+Das vorhandene `Tone`-Modell in `crates/codeplug/src/channels.rs` speichert
+Standardtöne in getrennten 16-Bit-RX/TX-Feldern und bewahrt unbekannte Rawwerte.
+Es ist kein Beweis für MUT-Speicherort oder -Format. `tone_search.rs` besitzt
+104 Standard-DCS-Codes, Normal/Invers und unabhängige Bestätigung per Rearm;
+MUT ist ein separat zu qualifizierender Fall. Bestehende Felder nicht umdeuten.
+
+Besitzer meldet funktionierenden Empfang im Stock-MUT-Kontext, jedoch keinen
+bestätigten Empfang seines Sendesignals beim Gegenüber. Dies ist ein Hinweis
+auf mögliches RX/TX-Profilproblem, nicht dessen Nachweis. Keine Tests an
+fremden Betriebsfunkkanälen veranlassen. Für spätere Interoperabilität nur
+freigegebene eigene Testgeräte/Testprofile; RX-Erkennung und tatsächliche
+Audiofreigabe getrennt von TX-Codierung und Gegenstellenempfang nachweisen,
+TX erst nach eigener Hardware-/Rechts-/Sicherheitsfreigabe. Nichtstandard-
+Signalisierung und Sprachverschlüsselung nicht gleichsetzen, keine
+Entschlüsselung oder Umgehung fremder Zugangssperren. Kein RF-Code geändert.
