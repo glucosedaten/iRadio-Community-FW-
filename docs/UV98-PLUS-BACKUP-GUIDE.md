@@ -1,0 +1,59 @@
+# Eigene UV-98 Plus Sicherung – vor dem ersten Custom-Flash
+
+Stand 28.12.2026 · Keine Flashfreigabe. Dieses Verfahren liest den
+**externen Storage** mit der bereits installierten NicFW. Es ist kein
+MCU-/Bootloader-Readback und keine Anleitung zum Restore.
+
+## Passende Software
+
+Laut [NicSure aktuellem RT-880/UV-98 Release](https://www.patreon.com/nicsure/posts/nicfw880-v5-18-152577670)
+ist Firmware 5.18.07 ein reines Firmware-Update. Zugehörige RMS-Version
+ist [RMS880 5.18.05](https://github.com/nicsure/RMS880/releases/tag/5.18.05).
+[Windows x64-Archiv](https://github.com/nicsure/RMS880/releases/download/5.18.05/win-x64.7z).
+Das Archiv ist laut Release-Metadaten 12190488 Byte, SHA-256
+`e2a346250ee948f272bb28ef7294a546f4feb3fac94c33288a410120754bc4f1`.
+Bei einer älteren installierten NicFW die zugehörige RMS-Version wählen.
+[Versionshinweise](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/RMS-Operation.md).
+Keine Firmware aktualisieren, nur um ein Backup zu erhalten.
+
+## Leseschritte
+
+1. Stabile Versorgung und bekanntes funktionierendes Programmierkabel
+   verwenden. Gerät mit NicFW normal starten, **nicht** mit PTT/Recovery.
+   Während des Lesens keine Bedienung und keine Einstellungen ändern.
+2. In RMS COM-Port des Kabels wählen. Für Storage-Lesen empfiehlt der
+   Autor circa 345600 Baud; bei Fehlern niedriger und einen neuen
+   Leselauf versuchen.
+3. Reiter Firmware: **Read Flash Image**; vollständigen Blockzähler
+   bis Null abwarten. **Save Flash Image** unter eigenem neuen Dateinamen.
+4. RMS komplett schließen und erneut starten. Zweiten unabhängigen
+   Lesevorgang in eine **andere** Datei speichern. Nicht überschreiben.
+5. Beide sollten jeweils 4194304 Bytes umfassen (4 MiB laut vorhandener
+   UV98-Storage-Referenz). Dateigröße und SHA-256 lokal prüfen:
+   `Get-FileHash *.880spi -Algorithm SHA256` im Backup-Ordner.
+   Bei Abweichung beide unverändert behalten und Ursache abklären.
+6. Als zusätzliche Exporte je `Read` und dann `Save` für Codeplug,
+   Calibration und Power; keine Werte ändern, niemals Write anklicken.
+   Codeplug allein schließt Power, Calibration, Fonts und UI aus.
+   Storage-Dumps, Exporte und bekannte passende Stock-/nicFW-BINs
+   zusätzlich auf einen zweiten Datenträger sichern; privat behalten.
+
+[Originalanleitung Storage](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/Firmware-Tab.md),
+[Port/Baud](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/RMS-Serial.md),
+[Codeplug-Umfang](https://github.com/nicsure/nicFW880_950_Docs/blob/main/RMS880.wiki/Codeplug-Tab.md).
+
+**Keine** Schaltflächen `Write Flash Image`, `Flash Firmware`, `Write`,
+Factory Reset, Format, Migration oder Restore im Sicherungsschritt verwenden.
+Ein eigener aktueller Dump schützt persönliche Einstellungen besser als
+ein heruntergeladenes Referenzbackup. Identische Dumps belegen nur die
+Übereinstimmung des ausgelesenen Storage, nicht alle physischen Speicher
+oder eine erfolgreiche Wiederherstellung. Keine Sicherungsbytes,
+Kanal-/Rufcodes oder individuelle Kalibrierung öffentlich teilen.
+
+## Status
+
+- [x] Passende RMS-Quelle, Leseanleitung und Vergleichsplan zugestellt.
+- [ ] Zwei persönliche Dumps in erwarteter Länge, Prüfsummenvergleich.
+- [ ] Zusätzliche Codeplug-/Kalibrierungs-/Power-Exporte und zweite Kopie.
+- [ ] Interne MCU-/Bootloader-/USD-Abdeckung und Loadergrenzen separat
+  nachweisen. Kein automatischer Restore-Test.
