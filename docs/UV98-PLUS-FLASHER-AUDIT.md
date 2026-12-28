@@ -223,3 +223,17 @@ Audiofreigabe getrennt von TX-Codierung und Gegenstellenempfang nachweisen,
 TX erst nach eigener Hardware-/Rechts-/Sicherheitsfreigabe. Nichtstandard-
 Signalisierung und Sprachverschlüsselung nicht gleichsetzen, keine
 Entschlüsselung oder Umgehung fremder Zugangssperren. Kein RF-Code geändert.
+
+## Empfangsdiagnose, manuell und später AUTO (28.12.2026)
+
+Anforderung erweitert: nacheinander auswählbare Diagnosen für die oben
+beschriebenen, unterstützten Ton-/Rufsignalisierungsverfahren an ausdrücklich
+freigegebenen eigenen Testsignalen; später ressourcenschonender AUTO-Modus.
+Geräteeigene Standard-DCS-/MUT-Erkennung laut Besitzer in der Stock-Firmware
+beobachtet. MDC1200-PTT-ID, DTMF, CTCSS und DCS Normal/Invers sind unterschiedliche
+Signalisierungsklassen, keine Sprachentschlüsselung. Der vorhandene reine
+MDC1200-Payload-Decoder belegt keine Live-RX-Kompatibilität. Für später geplante
+MUT-Kompatibilitätsprüfung nur eigene bekannte synthetische/vereinbarte Testprofile,
+keine fremden Zugangscodes. Keine eigenen TX-/RF-Aktionen durch Scannerdiagnose.
+Status: Idee/Quellenbestand, nicht implementiert; zuerst stabiler Grundempfang,
+UI und die Einzelverfahren. Keine privaten Daten gespeichert oder publiziert.
